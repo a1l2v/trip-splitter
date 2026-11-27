@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
 import { cx } from '../lib/classNames'
 import styles from './RollingNumber.module.css'
+import { useCaughtUp } from './useCaughtUp'
 
 /**
  * The last value each RollingNumber showed, by `id`. It outlives the page, so
@@ -26,21 +26,7 @@ interface RollingNumberProps {
  */
 export function RollingNumber({ value, id, className }: RollingNumberProps) {
   // Start from what this number showed last time, then roll to the new value.
-  const [shown, setShown] = useState(() => lastShown.get(id) ?? value)
-
-  useEffect(() => {
-    lastShown.set(id, value)
-    if (shown === value) return
-    // Wait two frames so the old digits are painted before they move.
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => {
-        setShown(value)
-      })
-    })
-    return () => {
-      cancelAnimationFrame(frame)
-    }
-  }, [id, value, shown])
+  const shown = useCaughtUp(lastShown, id, value)
 
   // Line up characters from the right, so the units digit stays the units digit
   // when the number gains or loses a place.
