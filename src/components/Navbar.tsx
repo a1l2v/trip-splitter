@@ -2,6 +2,7 @@ import { Link, NavLink } from 'react-router'
 import { cx } from '../lib/classNames'
 import { LogoMark, PlusIcon } from './icons'
 import styles from './Navbar.module.css'
+import { ThemeToggle } from './ThemeToggle'
 
 export function Navbar() {
   return (
@@ -28,6 +29,7 @@ export function Navbar() {
             </NavLink>
           </li>
         </ul>
+        <ThemeToggle />
       </nav>
     </header>
   )

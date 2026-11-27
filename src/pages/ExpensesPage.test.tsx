@@ -115,6 +115,27 @@ describe('Navigation', () => {
     expect(within(nav).getByRole('link', { name: 'Expenses' })).not.toHaveAttribute('aria-current')
   })
 
+  it('switches between light and dark theme and remembers the choice', async () => {
+    const { user } = renderApp('/')
+    // The test system theme is light.
+    expect(document.documentElement).toHaveAttribute('data-theme', 'light')
+
+    await user.click(screen.getByRole('button', { name: 'Switch to dark theme' }))
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
+    expect(localStorage.getItem('trip-splitter:theme')).toBe('dark')
+
+    await user.click(screen.getByRole('button', { name: 'Switch to light theme' }))
+    expect(document.documentElement).toHaveAttribute('data-theme', 'light')
+    expect(localStorage.getItem('trip-splitter:theme')).toBe('light')
+  })
+
+  it('starts in the saved theme', () => {
+    localStorage.setItem('trip-splitter:theme', 'dark')
+    renderApp('/')
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
+    expect(screen.getByRole('button', { name: 'Switch to light theme' })).toBeInTheDocument()
+  })
+
   it('shows "Page not found" for an unknown URL with a link back', async () => {
     const { user } = renderApp('/nope/not-here')
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()

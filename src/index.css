@@ -53,7 +53,7 @@
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
-  color-scheme: light dark;
+  color-scheme: light;
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.5;
@@ -65,41 +65,42 @@
   text-size-adjust: 100%;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #131211;
-    --color-surface: #1c1b19;
-    --color-surface-muted: #222120;
-    --color-text: #f2f0ec;
-    --color-text-muted: #a8a29a;
-    --color-border: #2f2d2a;
-    --color-border-strong: #45423d;
+/* The theme toggle sets data-theme on <html>; index.html sets it before the first paint. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
 
-    --color-primary: #3fbfae;
-    --color-primary-hover: #5fd0c0;
-    --color-primary-soft: #16332f;
-    --color-primary-text: #08201d;
+  --color-bg: #131211;
+  --color-surface: #1c1b19;
+  --color-surface-muted: #222120;
+  --color-text: #f2f0ec;
+  --color-text-muted: #a8a29a;
+  --color-border: #2f2d2a;
+  --color-border-strong: #45423d;
 
-    --color-success: #4ccb88;
-    --color-success-soft: #15291e;
-    --color-danger: #f2737a;
-    --color-danger-hover: #f58f95;
-    --color-danger-soft: #331a1c;
-    --color-warning: #f0b453;
-    --color-warning-soft: #30250f;
+  --color-primary: #3fbfae;
+  --color-primary-hover: #5fd0c0;
+  --color-primary-soft: #16332f;
+  --color-primary-text: #08201d;
 
-    --color-focus: #3fbfae;
+  --color-success: #4ccb88;
+  --color-success-soft: #15291e;
+  --color-danger: #f2737a;
+  --color-danger-hover: #f58f95;
+  --color-danger-soft: #331a1c;
+  --color-warning: #f0b453;
+  --color-warning-soft: #30250f;
 
-    --cat-food: #f79a5b;
-    --cat-travel: #7cb2ff;
-    --cat-stay: #b69cf6;
-    --cat-activities: #4ccb88;
-    --cat-other: #a3b0bd;
+  --color-focus: #3fbfae;
 
-    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.3);
-    --shadow-lg: 0 8px 24px rgb(0 0 0 / 0.5), 0 24px 64px rgb(0 0 0 / 0.5);
-  }
+  --cat-food: #f79a5b;
+  --cat-travel: #7cb2ff;
+  --cat-stay: #b69cf6;
+  --cat-activities: #4ccb88;
+  --cat-other: #a3b0bd;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 8px 24px rgb(0 0 0 / 0.5), 0 24px 64px rgb(0 0 0 / 0.5);
 }
 
 *,
@@ -264,10 +265,8 @@ select.input {
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  .btn-danger {
-    color: #2a0b0d;
-  }
+:root[data-theme='dark'] .btn-danger {
+  color: #2a0b0d;
 }
 
 /* Square button that holds only an icon; it needs an aria-label. */
