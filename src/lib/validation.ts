@@ -124,6 +124,30 @@ export function percentSplitProgress(
   return progressFromDifference(10_000 - shares.total, formatBasisPoints, 'over 100%')
 }
 
+/**
+ * How much of the expense the shares cover so far, from 0 to 1, for the
+ * progress bar behind the "left to assign" pill. Null when we can't tell yet.
+ */
+export function assignedFraction(
+  kind: 'exact' | 'percent',
+  values: Pick<ExpenseFormValues, 'amount' | 'exactShares' | 'percentShares'>,
+  memberIds: readonly string[],
+): number | null {
+  const shares =
+    kind === 'exact'
+      ? parseShares(values.exactShares, memberIds, parseShareAmount)
+      : parseShares(values.percentShares, memberIds, parsePercent)
+  if (hasErrors(shares.errors)) return null
+  let whole = 10_000 // 100% in basis points
+  if (kind === 'exact') {
+    const amount = parseAmount(values.amount)
+    if (!amount.ok) return null
+    whole = amount.value
+  }
+  if (whole <= 0) return null
+  return Math.min(1, shares.total / whole)
+}
+
 /** Keeps only the members with a non-zero share, so "3 people" counts real participants. */
 function nonZero(values: Record<string, number>, toStored: (value: number) => number) {
   const result: Record<string, number> = {}

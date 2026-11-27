@@ -1,8 +1,9 @@
+import { useLayoutEffect, useRef } from 'react'
 import { AlertIcon, CheckIcon } from '../../components/icons'
 import { cx } from '../../lib/classNames'
 import { formatPaise, parseAmount } from '../../lib/money'
 import { computeShares } from '../../lib/split'
-import { exactSplitProgress, percentSplitProgress } from '../../lib/validation'
+import { assignedFraction, exactSplitProgress, percentSplitProgress } from '../../lib/validation'
 import type { ExpenseFormErrors, ExpenseFormValues, SplitProgress } from '../../lib/validation'
 import type { Member, SplitType } from '../../types'
 import { FieldError } from './Field'
@@ -48,12 +49,35 @@ export function SplitFields({
 }: SplitFieldsProps) {
   const memberIds = members.map((member) => member.id)
   const amount = parseAmount(values.amount)
+  const segmentedRef = useRef<HTMLDivElement>(null)
+  const indicatorRef = useRef<HTMLSpanElement>(null)
+
+  // Slide the white highlight under whichever split type is chosen.
+  useLayoutEffect(() => {
+    const segmented = segmentedRef.current
+    const indicator = indicatorRef.current
+    if (segmented === null || indicator === null) return
+    function place() {
+      const checked = segmented?.querySelector('input:checked')?.closest('label')
+      if (checked === null || checked === undefined || indicator === null) return
+      indicator.style.width = `${String(checked.offsetWidth)}px`
+      indicator.style.transform = `translateX(${String(checked.offsetLeft)}px)`
+    }
+    place()
+    // Only animate moves after the first placement, and keep it right on resize.
+    indicator.dataset.ready = 'true'
+    window.addEventListener('resize', place)
+    return () => {
+      window.removeEventListener('resize', place)
+    }
+  }, [values.splitType])
 
   return (
     <div className={styles.section}>
       <fieldset className={styles.fieldset}>
         <legend className={styles.sectionTitle}>Split</legend>
-        <div className={styles.segmented}>
+        <div ref={segmentedRef} className={styles.segmented}>
+          <span ref={indicatorRef} className={styles.indicator} aria-hidden="true" />
           {SPLIT_OPTIONS.map((option) => (
             <label key={option.type} className={styles.segment}>
               <input
@@ -73,39 +97,44 @@ export function SplitFields({
         </div>
       </fieldset>
 
-      {values.splitType === 'equal' && (
-        <EqualMembers
-          members={members}
-          selected={values.equalMemberIds}
-          amountPaise={amount.ok ? amount.value : null}
-          error={errors.split}
-          onChange={onEqualMembersChange}
-        />
-      )}
+      {/* The key fades the new split's fields in when the type changes. */}
+      <div key={values.splitType} className={styles.splitPanel}>
+        {values.splitType === 'equal' && (
+          <EqualMembers
+            members={members}
+            selected={values.equalMemberIds}
+            amountPaise={amount.ok ? amount.value : null}
+            error={errors.split}
+            onChange={onEqualMembersChange}
+          />
+        )}
 
-      {values.splitType === 'exact' && (
-        <ShareInputs
-          kind="exact"
-          legend="Amount for each member"
-          members={members}
-          raw={values.exactShares}
-          errors={errors}
-          progress={exactSplitProgress(values, memberIds)}
-          onChange={onShareChange}
-        />
-      )}
+        {values.splitType === 'exact' && (
+          <ShareInputs
+            kind="exact"
+            legend="Amount for each member"
+            members={members}
+            raw={values.exactShares}
+            errors={errors}
+            progress={exactSplitProgress(values, memberIds)}
+            fraction={assignedFraction('exact', values, memberIds)}
+            onChange={onShareChange}
+          />
+        )}
 
-      {values.splitType === 'percent' && (
-        <ShareInputs
-          kind="percent"
-          legend="Percentage for each member"
-          members={members}
-          raw={values.percentShares}
-          errors={errors}
-          progress={percentSplitProgress(values, memberIds)}
-          onChange={onShareChange}
-        />
-      )}
+        {values.splitType === 'percent' && (
+          <ShareInputs
+            kind="percent"
+            legend="Percentage for each member"
+            members={members}
+            raw={values.percentShares}
+            errors={errors}
+            progress={percentSplitProgress(values, memberIds)}
+            fraction={assignedFraction('percent', values, memberIds)}
+            onChange={onShareChange}
+          />
+        )}
+      </div>
     </div>
   )
 }
@@ -123,7 +152,10 @@ function EqualMembers({ members, selected, amountPaise, error, onChange }: Equal
   const preview =
     amountPaise !== null && selected.length > 0
       ? computeShares(
-          { amount: amountPaise, split: { type: 'equal', memberIds: [...selected] } },
+          {
+            amount: amountPaise,
+            split: { type: 'equal', memberIds: [...selected] },
+          },
           members.map((member) => member.id),
         )
       : null
@@ -181,10 +213,12 @@ interface ShareInputsProps {
   raw: Record<string, string>
   errors: Pick<ExpenseFormErrors, 'split' | 'shares'>
   progress: SplitProgress
+  /** 0 to 1: how much is assigned so far, drawn as a fill behind the pill. */
+  fraction: number | null
   onChange: (kind: 'exact' | 'percent', memberId: string, value: string) => void
 }
 
-function ShareInputs({ kind, legend, members, raw, errors, progress, onChange }: ShareInputsProps) {
+function ShareInputs({ kind, legend, members, raw, errors, progress, fraction, onChange }: ShareInputsProps) {
   const splitError = errors.split
   return (
     <fieldset className={styles.fieldset}>
@@ -193,7 +227,10 @@ function ShareInputs({ kind, legend, members, raw, errors, progress, onChange }:
         {members.map((member, index) => {
           const id = `${kind}-${member.id}`
           const error = errors.shares?.[member.id]
-          const describedBy = [error !== undefined ? `${id}-error` : null, splitError !== undefined ? SPLIT_ERROR_ID : null]
+          const describedBy = [
+            error !== undefined ? `${id}-error` : null,
+            splitError !== undefined ? SPLIT_ERROR_ID : null,
+          ]
             .filter((value) => value !== null)
             .join(' ')
           return (
@@ -230,6 +267,11 @@ function ShareInputs({ kind, legend, members, raw, errors, progress, onChange }:
         <FieldError id={SPLIT_ERROR_ID} message={splitError} />
       ) : (
         <p className={cx(styles.progress, styles[progress.status])} aria-live="polite">
+          <span
+            className={styles.progressFill}
+            style={{ transform: `scaleX(${String(fraction ?? 0)})` }}
+            aria-hidden="true"
+          />
           {progress.status === 'complete' && <CheckIcon size={15} />}
           {progress.status === 'over' && <AlertIcon size={15} />}
           {progressText(progress)}

@@ -60,6 +60,18 @@
   color: var(--color-danger);
 }
 
+.error,
+.errorSummary {
+  animation: error-in 240ms var(--ease-out);
+}
+
+@keyframes error-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
 .error svg {
   flex-shrink: 0;
   margin-top: 2px;
@@ -145,6 +157,7 @@
 
 /* Split type: a segmented control built from radio buttons. */
 .segmented {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 4px;
@@ -173,10 +186,25 @@
     box-shadow 150ms ease;
 }
 
-.segment:has(input:checked) {
+/* The chosen option's white highlight, moved by SplitFields. */
+.indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
-  color: var(--color-text);
   box-shadow: var(--shadow);
+}
+
+.indicator[data-ready='true'] {
+  transition:
+    transform 320ms var(--ease-out),
+    width 320ms var(--ease-out);
+}
+
+.segment:has(input:checked) {
+  color: var(--color-text);
 }
 
 .segment:has(input:focus-visible) {
@@ -333,6 +361,9 @@
 
 /* Running total for exact and percent splits. */
 .progress {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-self: start;
@@ -359,6 +390,38 @@
 .complete {
   color: var(--color-success);
   background: var(--color-success-soft);
+  animation: progress-done 360ms var(--ease-out);
+}
+
+/* Fills from left to right as the shares are entered. */
+.progressFill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: currentColor;
+  opacity: 0.12;
+  transform-origin: left;
+  transition: transform 500ms var(--ease-out);
+}
+
+@keyframes progress-done {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+/* Fades the fields in when the split type changes. */
+.splitPanel {
+  display: grid;
+  gap: inherit;
+  animation: panel-in 280ms var(--ease-out);
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 .actions {

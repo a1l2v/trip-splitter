@@ -4,6 +4,7 @@ import { DatePicker } from '../../components/DatePicker'
 import { AlertIcon, CategoryIcon, CheckIcon } from '../../components/icons'
 import { Select } from '../../components/Select'
 import type { SelectOption } from '../../components/Select'
+import { canAnimate } from '../../lib/motion'
 import { DESCRIPTION_MAX_LENGTH, emptyFormValues, validateExpenseForm } from '../../lib/validation'
 import type { ExpenseFormErrors, ExpenseFormValues } from '../../lib/validation'
 import { CATEGORIES } from '../../types'
@@ -50,10 +51,30 @@ export function ExpenseForm({ members, today, onSave, onCancel }: ExpenseFormPro
   const errors: ExpenseFormErrors = submitCount > 0 && !result.ok ? result.errors : {}
   const errorCount = countErrors(errors)
 
-  // After a failed Save, move focus to the first field with an error.
+  // After a failed Save, move focus to the first field with an error and
+  // give every field with an error a short shake.
   useEffect(() => {
     if (submitCount === 0) return
-    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+    const form = formRef.current
+    const invalid = [...(form?.querySelectorAll<HTMLElement>('[aria-invalid="true"]') ?? [])]
+    invalid[0]?.focus()
+    if (!canAnimate(form)) return
+    const boxes = new Set(
+      invalid.map((element) => element.closest(`.${styles.field}, .${styles.shareRow}, .${styles.chips}`) ?? element),
+    )
+    for (const box of boxes) {
+      box.animate(
+        [
+          { transform: 'none' },
+          { transform: 'translateX(-6px)' },
+          { transform: 'translateX(5px)' },
+          { transform: 'translateX(-3px)' },
+          { transform: 'translateX(2px)' },
+          { transform: 'none' },
+        ],
+        { duration: 400, easing: 'ease-out' },
+      )
+    }
   }, [submitCount])
 
   function update<K extends keyof ExpenseFormValues>(key: K, value: ExpenseFormValues[K]) {
