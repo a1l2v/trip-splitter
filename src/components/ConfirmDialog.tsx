@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 import type { ReactNode } from 'react'
 import styles from './ConfirmDialog.module.css'
+import { TrashIcon } from './icons'
 
 interface ConfirmDialogProps {
   open: boolean
@@ -37,6 +38,9 @@ export function ConfirmDialog({ open, title, children, confirmLabel, onConfirm, 
         onCancel()
       }}
     >
+      <span className={styles.icon}>
+        <TrashIcon size={20} />
+      </span>
       <h2 id={titleId} className={styles.title}>
         {title}
       </h2>

@@ -1,50 +1,98 @@
+/* Wide screens: one panel, one column per member. */
 .list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1px;
+  background: var(--color-border);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
 }
 
-.card {
+.item {
   display: grid;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-left-width: 4px;
-  border-radius: var(--radius);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 
 .name {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.figure {
+  display: grid;
+  gap: 2px;
+}
+
+.label {
+  font-size: 0.8125rem;
   font-weight: 600;
+  color: var(--color-text-muted);
 }
 
 .amount {
-  font-variant-numeric: tabular-nums;
-}
-
-.getsBack {
-  border-left-color: var(--color-success);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
 .getsBack .amount {
   color: var(--color-success);
 }
 
-.owes {
-  border-left-color: var(--color-danger);
+.getsBack :global(.avatar) {
+  color: var(--color-success);
+  background: var(--color-success-soft);
 }
 
 .owes .amount {
   color: var(--color-danger);
 }
 
-.settled {
-  border-left-color: var(--color-border);
+.owes :global(.avatar) {
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
 }
 
-.settled .amount {
+.settled :global(.avatar) {
   color: var(--color-text-muted);
+  background: var(--color-surface-muted);
+}
+
+/* Narrow screens: a compact list, name on the left and amount on the right. */
+@media (max-width: 720px) {
+  .list {
+    grid-template-columns: 1fr;
+  }
+
+  .item {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .figure {
+    justify-items: end;
+    text-align: right;
+  }
+
+  .amount {
+    font-size: 1.0625rem;
+  }
 }

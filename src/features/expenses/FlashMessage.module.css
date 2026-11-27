@@ -1,28 +1,72 @@
+/* A toast pinned to the bottom of the screen. */
 .flash {
+  position: fixed;
+  left: 50%;
+  bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  z-index: 20;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
   border-radius: var(--radius);
-  background: var(--color-success-bg);
-  color: var(--color-success);
-  border: 1px solid #b7dfc3;
+  background: var(--color-text);
+  color: var(--color-bg);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.9375rem;
   font-weight: 600;
+  transform: translateX(-50%);
+  animation: toast-in 300ms var(--ease-out);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px) scale(0.97);
+  }
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-success);
+  color: var(--color-bg);
+}
+
+.message {
+  overflow-wrap: anywhere;
 }
 
 .dismiss {
-  min-width: 36px;
-  min-height: 36px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
   border: none;
+  border-radius: var(--radius-sm);
   background: none;
-  font-size: 1.25rem;
-  line-height: 1;
   color: inherit;
-  border-radius: var(--radius);
+  opacity: 0.7;
   cursor: pointer;
+  transition:
+    opacity 150ms ease,
+    background-color 150ms ease;
 }
 
-.dismiss:hover {
-  background: rgb(0 0 0 / 0.06);
+.dismiss:focus-visible {
+  outline-color: var(--color-bg);
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dismiss:hover {
+    opacity: 1;
+    background: color-mix(in srgb, var(--color-bg) 15%, transparent);
+  }
 }

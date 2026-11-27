@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { AlertIcon } from '../../components/icons'
 import styles from './ExpenseForm.module.css'
 
 interface FieldProps {
@@ -30,6 +31,7 @@ export function Field({ id, label, error, hint, children }: FieldProps) {
 export function FieldError({ id, message }: { id: string; message: string }) {
   return (
     <p id={id} className={styles.error}>
+      <AlertIcon size={15} />
       {message}
     </p>
   )

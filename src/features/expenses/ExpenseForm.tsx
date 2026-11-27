@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { SubmitEvent } from 'react'
+import { AlertIcon, CheckIcon } from '../../components/icons'
 import { DESCRIPTION_MAX_LENGTH, emptyFormValues, validateExpenseForm } from '../../lib/validation'
 import type { ExpenseFormErrors, ExpenseFormValues } from '../../lib/validation'
 import { CATEGORIES } from '../../types'
@@ -17,6 +18,11 @@ interface ExpenseFormProps {
   onCancel: () => void
 }
 
+function countErrors(errors: ExpenseFormErrors): number {
+  const { shares, ...fields } = errors
+  return Object.keys(fields).length +(shares === undefined ? 0 : Object.keys(shares).length)
+}
+
 /**
  * The form keeps raw strings in one `values` object. Errors are not stored:
  * they are recalculated from `values` on every render once the user has
@@ -29,6 +35,7 @@ export function ExpenseForm({ members, today, onSave, onCancel }: ExpenseFormPro
 
   const result = validateExpenseForm(values, members, today)
   const errors: ExpenseFormErrors = submitCount > 0 && !result.ok ? result.errors : {}
+  const errorCount = countErrors(errors)
 
   // After a failed Save, move focus to the first field with an error.
   useEffect(() => {
@@ -55,94 +62,111 @@ export function ExpenseForm({ members, today, onSave, onCancel }: ExpenseFormPro
 
   return (
     <form ref={formRef} className={styles.form} onSubmit={handleSubmit} noValidate>
-      <Field
-        id="description"
-        label="Description"
-        error={errors.description}
-        hint={`${descriptionLength}/${DESCRIPTION_MAX_LENGTH} characters`}
-      >
-        <input
+      {errorCount > 0 && (
+        <p className={styles.errorSummary}>
+          <AlertIcon size={18} />
+          {errorCount === 1
+            ? 'Fix the highlighted field to save this expense.'
+            : `Fix the ${errorCount} highlighted fields to save this expense.`}
+        </p>
+      )}
+
+      <div className={styles.section}>
+        <h2 className={styles.sectionTitle}>Details</h2>
+
+        <Field
           id="description"
-          type="text"
-          autoComplete="off"
-          placeholder="e.g. Beach shack dinner"
-          value={values.description}
-          onChange={(event) => {
-            update('description', event.target.value)
-          }}
-          {...fieldAria('description', errors.description, true)}
-        />
-      </Field>
-
-      <div className={styles.row}>
-        <Field id="amount" label="Amount (₹)" error={errors.amount}>
-          <div className={styles.affixInput}>
-            <span aria-hidden="true">₹</span>
-            <input
-              id="amount"
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              placeholder="0.00"
-              value={values.amount}
-              onChange={(event) => {
-                update('amount', event.target.value)
-              }}
-              {...fieldAria('amount', errors.amount)}
-            />
-          </div>
-        </Field>
-
-        <Field id="paidBy" label="Paid by" error={errors.paidBy}>
-          <select
-            id="paidBy"
-            value={values.paidBy}
-            onChange={(event) => {
-              update('paidBy', event.target.value)
-            }}
-            {...fieldAria('paidBy', errors.paidBy)}
-          >
-            <option value="">Choose who paid</option>
-            {members.map((member) => (
-              <option key={member.id} value={member.id}>
-                {member.name}
-              </option>
-            ))}
-          </select>
-        </Field>
-      </div>
-
-      <div className={styles.row}>
-        <Field id="date" label="Date" error={errors.date}>
+          label="Description"
+          error={errors.description}
+          hint={`${descriptionLength}/${DESCRIPTION_MAX_LENGTH} characters`}
+        >
           <input
-            id="date"
-            type="date"
-            max={today}
-            value={values.date}
+            id="description"
+            type="text"
+            className="input"
+            autoComplete="off"
+            placeholder="Beach shack dinner"
+            value={values.description}
             onChange={(event) => {
-              update('date', event.target.value)
+              update('description', event.target.value)
             }}
-            {...fieldAria('date', errors.date)}
+            {...fieldAria('description', errors.description, true)}
           />
         </Field>
 
-        <Field id="category" label="Category" error={errors.category}>
-          <select
-            id="category"
-            value={values.category}
-            onChange={(event) => {
-              update('category', event.target.value)
-            }}
-            {...fieldAria('category', errors.category)}
-          >
-            <option value="">Choose a category</option>
-            {CATEGORIES.map((category) => (
-              <option key={category} value={category}>
-                {category}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <div className={styles.row}>
+          <Field id="amount" label="Amount (₹)" error={errors.amount}>
+            <div className={styles.affixInput}>
+              <span aria-hidden="true">₹</span>
+              <input
+                id="amount"
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder="0.00"
+                value={values.amount}
+                onChange={(event) => {
+                  update('amount', event.target.value)
+                }}
+                {...fieldAria('amount', errors.amount)}
+              />
+            </div>
+          </Field>
+
+          <Field id="paidBy" label="Paid by" error={errors.paidBy}>
+            <select
+              id="paidBy"
+              className="input"
+              value={values.paidBy}
+              onChange={(event) => {
+                update('paidBy', event.target.value)
+              }}
+              {...fieldAria('paidBy', errors.paidBy)}
+            >
+              <option value="">Choose who paid</option>
+              {members.map((member) => (
+                <option key={member.id} value={member.id}>
+                  {member.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+
+        <div className={styles.row}>
+          <Field id="date" label="Date" error={errors.date}>
+            <input
+              id="date"
+              type="date"
+              className="input"
+              max={today}
+              value={values.date}
+              onChange={(event) => {
+                update('date', event.target.value)
+              }}
+              {...fieldAria('date', errors.date)}
+            />
+          </Field>
+
+          <Field id="category" label="Category" error={errors.category}>
+            <select
+              id="category"
+              className="input"
+              value={values.category}
+              onChange={(event) => {
+                update('category', event.target.value)
+              }}
+              {...fieldAria('category', errors.category)}
+            >
+              <option value="">Choose a category</option>
+              {CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
       </div>
 
       <SplitFields
@@ -163,6 +187,7 @@ export function ExpenseForm({ members, today, onSave, onCancel }: ExpenseFormPro
           Cancel
         </button>
         <button type="submit" className="btn btn-primary">
+          <CheckIcon size={16} />
           Save
         </button>
       </div>

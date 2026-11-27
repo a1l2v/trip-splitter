@@ -1,4 +1,15 @@
 .page {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-5);
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.header {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.intro {
+  color: var(--color-text-muted);
 }

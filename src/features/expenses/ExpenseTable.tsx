@@ -1,3 +1,5 @@
+import { TrashIcon } from '../../components/icons'
+import { cx } from '../../lib/classNames'
 import { formatDate } from '../../lib/date'
 import { formatPaise } from '../../lib/money'
 import { describeSplit } from '../../lib/split'
@@ -11,59 +13,69 @@ interface ExpenseTableProps {
 }
 
 /**
- * A real <table> on wide screens. Below 640px the CSS turns each row into a
- * card and shows the column name from `data-label` next to each value.
+ * A real <table> on wide screens. Below 640px the CSS lays each row out as a
+ * card: description and amount on top, date and payer below, then category,
+ * split and the delete button.
  */
 export function ExpenseTable({ expenses, memberNames, onDelete }: ExpenseTableProps) {
   return (
-    <table className={styles.table}>
-      <thead>
-        <tr>
-          <th scope="col">Date</th>
-          <th scope="col">Description</th>
-          <th scope="col">Category</th>
-          <th scope="col">Paid by</th>
-          <th scope="col" className={styles.numeric}>
-            Amount
-          </th>
-          <th scope="col">Split</th>
-          <th scope="col">
-            <span className="visually-hidden">Actions</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {expenses.map((expense) => (
-          <tr key={expense.id}>
-            <td data-label="Date">
-              <time dateTime={expense.date}>{formatDate(expense.date)}</time>
-            </td>
-            <td data-label="Description" className={styles.description}>
-              {expense.description}
-            </td>
-            <td data-label="Category">
-              <span className={styles.category}>{expense.category}</span>
-            </td>
-            <td data-label="Paid by">{memberNames[expense.paidBy] ?? 'Unknown member'}</td>
-            <td data-label="Amount" className={styles.numeric}>
-              {formatPaise(expense.amount)}
-            </td>
-            <td data-label="Split">{describeSplit(expense.split)}</td>
-            <td className={styles.actions}>
-              <button
-                type="button"
-                className="btn-link-danger"
-                aria-label={`Delete ${expense.description}`}
-                onClick={() => {
-                  onDelete(expense)
-                }}
-              >
-                Delete
-              </button>
-            </td>
+    <div className={styles.wrapper}>
+      <table className={styles.table}>
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Description</th>
+            <th scope="col">Category</th>
+            <th scope="col">Paid by</th>
+            <th scope="col" className={styles.numeric}>
+              Amount
+            </th>
+            <th scope="col">Split</th>
+            <th scope="col">
+              <span className="visually-hidden">Actions</span>
+            </th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {expenses.map((expense) => (
+            <tr key={expense.id}>
+              <td data-label="Date" className={styles.date}>
+                <time dateTime={expense.date}>{formatDate(expense.date)}</time>
+              </td>
+              <td data-label="Description" className={styles.description}>
+                {expense.description}
+              </td>
+              <td data-label="Category" className={styles.category}>
+                <span className="badge" data-category={expense.category}>
+                  {expense.category}
+                </span>
+              </td>
+              <td data-label="Paid by" className={styles.paidBy}>
+                {memberNames[expense.paidBy] ?? 'Unknown member'}
+              </td>
+              <td data-label="Amount" className={cx(styles.numeric, styles.amount)}>
+                {formatPaise(expense.amount)}
+              </td>
+              <td data-label="Split" className={styles.split}>
+                {describeSplit(expense.split)}
+              </td>
+              <td className={styles.actions}>
+                <button
+                  type="button"
+                  className="icon-btn icon-btn-danger"
+                  aria-label={`Delete ${expense.description}`}
+                  title="Delete"
+                  onClick={() => {
+                    onDelete(expense)
+                  }}
+                >
+                  <TrashIcon size={18} />
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }

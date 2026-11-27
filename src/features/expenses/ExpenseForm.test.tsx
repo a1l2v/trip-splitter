@@ -110,7 +110,7 @@ describe('Add expense form', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(screen.getByRole('heading', { name: 'Expenses', level: 1 })).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('“Sunset cruise” was added.')
+    expect(screen.getByRole('status')).toHaveTextContent('"Sunset cruise" was added.')
 
     const saved = store.getState().trip.expenses
     expect(saved).toHaveLength(7)

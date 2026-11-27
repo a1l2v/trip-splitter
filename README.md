@@ -16,7 +16,9 @@ npm run build
 
 The app starts from `src/data/sample-data.json`. To start over, clear the `trip-splitter:v1` key in localStorage.
 
-**Not finished:** there is no way to edit an expense or manage trip members. The styling is functional, not polished.
+**Not finished.** There is no way to edit an expense or manage trip members.
+
+The styling is hand-written CSS Modules with shared colour and spacing tokens in `src/index.css`. It follows the system light or dark setting, and below 640px each expense becomes a card.
 
 ## Rounding rule (the extra paisa)
 

@@ -18,13 +18,16 @@ export function AddExpensePage() {
   return (
     <div className={styles.page}>
       <title>Add expense · Trip Splitter</title>
-      <h1>Add expense</h1>
+      <header className={styles.header}>
+        <h1>Add expense</h1>
+        <p className={styles.intro}>Record what one person paid, then choose who shares the cost.</p>
+      </header>
       <ExpenseForm
         members={members}
         today={today}
         onSave={(expense) => {
           dispatch(expenseAdded(expense))
-          const state: FlashState = { flash: `“${expense.description}” was added.` }
+          const state: FlashState = { flash: `"${expense.description}" was added.` }
           void navigate('/', { state })
         }}
         onCancel={() => {

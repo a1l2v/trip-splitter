@@ -1,24 +1,44 @@
+.wrapper {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  overflow: hidden;
 }
 
 .table th,
 .table td {
-  padding: var(--space-3) var(--space-4);
+  padding: 14px var(--space-4);
   text-align: left;
-  border-bottom: 1px solid var(--color-border);
   vertical-align: middle;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .table th {
-  font-size: 0.875rem;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--color-text-muted);
-  background: #fafbfc;
+  background: var(--color-surface-muted);
+  white-space: nowrap;
+}
+
+.table tbody tr {
+  transition: background-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .table tbody tr:hover {
+    background: var(--color-surface-muted);
+  }
 }
 
 .table tbody tr:last-child td {
@@ -31,38 +51,70 @@
   white-space: nowrap;
 }
 
+.date {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .description {
-  font-weight: 600;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
-.category {
-  display: inline-block;
-  padding: 0 var(--space-2);
-  border-radius: 999px;
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
+.paidBy {
+  white-space: nowrap;
+}
+
+.amount {
+  font-weight: 700;
+}
+
+.split {
   font-size: 0.875rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
 }
 
 .actions {
-  text-align: right !important;
   width: 1%;
+  padding-left: 0 !important;
+  padding-right: var(--space-2) !important;
+  text-align: right !important;
 }
 
-/* Small screens: each row becomes a card. */
-@media (max-width: 640px) {
-  .table,
-  .table tbody,
-  .table tr,
-  .table td {
-    display: block;
-    width: 100%;
+/* Medium widths: let the split text wrap so the table fits without scrolling. */
+@media (max-width: 900px) {
+  .split {
+    white-space: normal;
   }
 
-  .table {
-    border: none;
+  .table th,
+  .table td {
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
+  }
+}
+
+/* Small screens: each row becomes a compact card. */
+@media (max-width: 640px) {
+  .wrapper {
     background: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table tbody {
+    display: grid;
+    gap: var(--space-2);
   }
 
   .table thead {
@@ -73,33 +125,93 @@
     clip: rect(0 0 0 0);
   }
 
+  /*
+   * Three lines per card, built with flex `order`. The two pseudo-elements are
+   * full-width line breaks:
+   *   description ........ amount
+   *   date · Paid by name
+   *   [category] split ... delete
+   */
   .table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-2);
+    padding: var(--space-3) var(--space-2) var(--space-2) var(--space-4);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
-    padding: var(--space-2) 0;
-    margin-bottom: var(--space-3);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .table tr::before,
+  .table tr::after {
+    content: '';
+    flex-basis: 100%;
+    height: 0;
+  }
+
+  .table tr::before {
+    order: 3;
+  }
+
+  .table tr::after {
+    order: 6;
+    height: var(--space-2);
   }
 
   .table td {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-4);
-    padding: var(--space-1) var(--space-4);
+    display: block;
+    padding: 0 !important;
     border-bottom: none;
-    text-align: right;
   }
 
-  .table td[data-label]::before {
-    content: attr(data-label);
+  .description {
+    order: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 1rem;
+  }
+
+  .amount {
+    order: 2;
+    padding-right: var(--space-2) !important;
+    font-size: 1rem;
+  }
+
+  .date {
+    order: 4;
+    font-size: 0.8125rem;
+  }
+
+  .paidBy {
+    order: 5;
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 0.8125rem;
     color: var(--color-text-muted);
-    font-size: 0.875rem;
-    text-align: left;
-    flex-shrink: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .paidBy::before {
+    content: '· Paid by ';
+  }
+
+  .category {
+    order: 7;
+  }
+
+  .split {
+    order: 8;
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 0.8125rem;
+    white-space: normal;
   }
 
   .actions {
-    width: 100%;
-    justify-content: flex-end !important;
+    order: 9;
+    width: auto;
   }
 }

@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { FilterIcon, PlusIcon, ReceiptIcon } from '../components/icons'
 import { BalanceList } from '../features/expenses/BalanceList'
 import { ExpenseTable } from '../features/expenses/ExpenseTable'
 import { FlashMessage } from '../features/expenses/FlashMessage'
 import { readFlash } from '../features/expenses/flash'
 import { formatPaise } from '../lib/money'
 import { useAppDispatch, useAppSelector } from '../store/hooks'
-import { selectBalances, selectExpensesNewestFirst, selectMemberNames } from '../store/selectors'
+import { selectBalances, selectExpensesNewestFirst, selectMemberNames, selectMembers } from '../store/selectors'
 import { expenseDeleted } from '../store/tripSlice'
 import { CATEGORIES, isCategory } from '../types'
 import type { Category, Expense } from '../types'
@@ -15,11 +16,16 @@ import styles from './ExpensesPage.module.css'
 
 type CategoryFilter = Category | 'All'
 
+function plural(count: number, one: string, many: string) {
+  return `${count} ${count === 1 ? one : many}`
+}
+
 export function ExpensesPage() {
   const dispatch = useAppDispatch()
   const expenses = useAppSelector(selectExpensesNewestFirst)
   const balances = useAppSelector(selectBalances)
   const memberNames = useAppSelector(selectMemberNames)
+  const members = useAppSelector(selectMembers)
 
   // UI-only state lives in the component, not in Redux.
   const [category, setCategory] = useState<CategoryFilter>('All')
@@ -48,6 +54,7 @@ export function ExpensesPage() {
     }
   }, [location, navigate])
 
+  const tripTotal = expenses.reduce((sum, expense) => sum + expense.amount, 0)
   const shown = category === 'All' ? expenses : expenses.filter((expense) => expense.category === category)
   const shownTotal = shown.reduce((sum, expense) => sum + expense.amount, 0)
 
@@ -61,12 +68,23 @@ export function ExpensesPage() {
   return (
     <div className={styles.page}>
       <title>Expenses · Trip Splitter</title>
-      <div className={styles.pageHeader}>
+      <header className={styles.pageHeader}>
         <h1>Expenses</h1>
-        <Link to="/expenses/new" className="btn btn-primary">
-          Add expense
-        </Link>
-      </div>
+        <dl className={styles.stats}>
+          <div className={styles.stat}>
+            <dt>Total spent</dt>
+            <dd className="num">{formatPaise(tripTotal)}</dd>
+          </div>
+          <div className={styles.stat}>
+            <dt>Expenses</dt>
+            <dd className="num">{expenses.length}</dd>
+          </div>
+          <div className={styles.stat}>
+            <dt>People</dt>
+            <dd className="num">{members.length}</dd>
+          </div>
+        </dl>
+      </header>
 
       {flash !== null && (
         <FlashMessage
@@ -78,20 +96,37 @@ export function ExpensesPage() {
       )}
 
       <section aria-labelledby="balances-heading" className={styles.section}>
-        <h2 id="balances-heading">Balances</h2>
+        <div className={styles.sectionHeader}>
+          <h2 id="balances-heading">Balances</h2>
+          <p className={styles.sectionNote}>What each person gets back or owes after every expense.</p>
+        </div>
         <BalanceList balances={balances} />
       </section>
 
       <section aria-labelledby="expenses-heading" className={styles.section}>
         <div className={styles.listHeader}>
-          <h2 id="expenses-heading" ref={listHeadingRef} tabIndex={-1}>
-            All expenses
-          </h2>
+          <div className={styles.sectionHeader}>
+            <h2 id="expenses-heading" ref={listHeadingRef} tabIndex={-1}>
+              All expenses
+            </h2>
+            {shown.length > 0 && (
+              <p className={styles.sectionNote} aria-live="polite">
+                {plural(shown.length, 'expense', 'expenses')}, total{' '}
+                <strong className="num" data-testid="shown-total">
+                  {formatPaise(shownTotal)}
+                </strong>
+              </p>
+            )}
+          </div>
           {expenses.length > 0 && (
-            <div className={styles.filterRow}>
-              <label htmlFor="category-filter">Category</label>
+            <div className={styles.filter}>
+              <label htmlFor="category-filter" className={styles.filterLabel}>
+                <FilterIcon size={16} />
+                Category
+              </label>
               <select
                 id="category-filter"
+                className="input"
                 value={category}
                 onChange={(event) => {
                   const value = event.target.value
@@ -111,16 +146,23 @@ export function ExpensesPage() {
 
         {expenses.length === 0 ? (
           <div className={styles.empty}>
+            <span className={styles.emptyIcon}>
+              <ReceiptIcon size={24} />
+            </span>
             <p className={styles.emptyTitle}>No expenses yet</p>
             <p>Add the first thing someone paid for on the trip.</p>
             <Link to="/expenses/new" className="btn btn-primary">
+              <PlusIcon size={16} />
               Add expense
             </Link>
           </div>
         ) : shown.length === 0 ? (
           <div className={styles.empty}>
+            <span className={styles.emptyIcon}>
+              <FilterIcon size={24} />
+            </span>
             <p className={styles.emptyTitle}>No {category} expenses</p>
-            <p>Nothing has been added in this category yet.</p>
+            <p>Nobody has added an expense in this category.</p>
             <button
               type="button"
               className="btn btn-secondary"
@@ -132,13 +174,7 @@ export function ExpensesPage() {
             </button>
           </div>
         ) : (
-          <>
-            <p className={styles.total} aria-live="polite">
-              {shown.length} {shown.length === 1 ? 'expense' : 'expenses'}, total{' '}
-              <strong data-testid="shown-total">{formatPaise(shownTotal)}</strong>
-            </p>
-            <ExpenseTable expenses={shown} memberNames={memberNames} onDelete={setPendingDelete} />
-          </>
+          <ExpenseTable expenses={shown} memberNames={memberNames} onDelete={setPendingDelete} />
         )}
       </section>
 
@@ -153,8 +189,8 @@ export function ExpensesPage() {
       >
         {pendingDelete !== null && (
           <p>
-            “{pendingDelete.description}” ({formatPaise(pendingDelete.amount)}) will be removed and everyone’s balance
-            will be updated. This can’t be undone.
+            &quot;{pendingDelete.description}&quot; for {formatPaise(pendingDelete.amount)} will be removed, and every
+            balance will update. You can&apos;t undo this.
           </p>
         )}
       </ConfirmDialog>

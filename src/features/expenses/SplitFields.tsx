@@ -1,8 +1,9 @@
-import { parseAmount, formatPaise } from '../../lib/money'
+import { AlertIcon, CheckIcon } from '../../components/icons'
+import { cx } from '../../lib/classNames'
+import { formatPaise, parseAmount } from '../../lib/money'
 import { computeShares } from '../../lib/split'
 import { exactSplitProgress, percentSplitProgress } from '../../lib/validation'
 import type { ExpenseFormErrors, ExpenseFormValues, SplitProgress } from '../../lib/validation'
-import { cx } from '../../lib/classNames'
 import type { Member, SplitType } from '../../types'
 import { FieldError } from './Field'
 import styles from './ExpenseForm.module.css'
@@ -33,6 +34,10 @@ interface SplitFieldsProps {
 
 const SPLIT_ERROR_ID = 'split-error'
 
+function initial(member: Member) {
+  return member.name.charAt(0).toUpperCase()
+}
+
 export function SplitFields({
   members,
   values,
@@ -45,15 +50,16 @@ export function SplitFields({
   const amount = parseAmount(values.amount)
 
   return (
-    <div className={styles.splitArea}>
+    <div className={styles.section}>
       <fieldset className={styles.fieldset}>
-        <legend className={styles.label}>Split</legend>
+        <legend className={styles.sectionTitle}>Split</legend>
         <div className={styles.segmented}>
           {SPLIT_OPTIONS.map((option) => (
             <label key={option.type} className={styles.segment}>
               <input
                 type="radio"
                 name="splitType"
+                className="visually-hidden"
                 value={option.type}
                 checked={values.splitType === option.type}
                 onChange={(event) => {
@@ -125,22 +131,36 @@ function EqualMembers({ members, selected, amountPaise, error, onChange }: Equal
   return (
     <fieldset className={styles.fieldset} aria-describedby={error !== undefined ? SPLIT_ERROR_ID : undefined}>
       <legend className={styles.label}>Split equally between</legend>
-      <div className={styles.memberList}>
+      <div className={styles.chips}>
         {members.map((member) => {
           const checked = selected.includes(member.id)
           const share = preview?.[member.id]
           return (
-            <label key={member.id} className={styles.memberRow}>
+            <label key={member.id} className={cx(styles.chip, error !== undefined && styles.chipInvalid)}>
               <input
                 type="checkbox"
+                className="visually-hidden"
                 checked={checked}
                 aria-invalid={error !== undefined ? true : undefined}
                 onChange={() => {
                   onChange(checked ? selected.filter((id) => id !== member.id) : [...selected, member.id])
                 }}
               />
-              <span className={styles.memberName}>{member.name}</span>
-              {checked && share !== undefined && <span className={styles.memberPreview}>{formatPaise(share)}</span>}
+              <span className="avatar" aria-hidden="true">
+                {initial(member)}
+              </span>
+              <span className={styles.chipText}>
+                <span className={styles.chipName}>{member.name}</span>
+                {checked && share !== undefined && (
+                  <>
+                    {' '}
+                    <span className={cx(styles.chipShare, 'num')}>{formatPaise(share)}</span>
+                  </>
+                )}
+              </span>
+              <span className={styles.chipCheck} aria-hidden="true">
+                <CheckIcon size={14} />
+              </span>
             </label>
           )
         })}
@@ -165,7 +185,7 @@ function ShareInputs({ kind, legend, members, raw, errors, progress, onChange }:
   return (
     <fieldset className={styles.fieldset}>
       <legend className={styles.label}>{legend}</legend>
-      <div className={styles.memberList}>
+      <div className={styles.shareList}>
         {members.map((member) => {
           const id = `${kind}-${member.id}`
           const error = errors.shares?.[member.id]
@@ -174,7 +194,10 @@ function ShareInputs({ kind, legend, members, raw, errors, progress, onChange }:
             .join(' ')
           return (
             <div key={member.id} className={styles.shareRow}>
-              <label htmlFor={id} className={styles.memberName}>
+              <span className="avatar" aria-hidden="true">
+                {initial(member)}
+              </span>
+              <label htmlFor={id} className={styles.shareName}>
                 {member.name}
               </label>
               <div className={styles.affixInput}>
@@ -202,7 +225,9 @@ function ShareInputs({ kind, legend, members, raw, errors, progress, onChange }:
       {splitError !== undefined ? (
         <FieldError id={SPLIT_ERROR_ID} message={splitError} />
       ) : (
-        <p className={cx(styles.progress, progress.status === 'complete' && styles.progressDone)} aria-live="polite">
+        <p className={cx(styles.progress, styles[progress.status])} aria-live="polite">
+          {progress.status === 'complete' && <CheckIcon size={15} />}
+          {progress.status === 'over' && <AlertIcon size={15} />}
           {progressText(progress)}
         </p>
       )}
@@ -213,7 +238,7 @@ function ShareInputs({ kind, legend, members, raw, errors, progress, onChange }:
 function progressText(progress: SplitProgress): string {
   switch (progress.status) {
     case 'unknown':
-      return 'Fill in the amount and each share to check the total.'
+      return 'Enter the amount and each share to check the total.'
     case 'complete':
       return 'Adds up exactly.'
     case 'left':

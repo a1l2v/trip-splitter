@@ -1,13 +1,49 @@
 .dialog {
   width: min(420px, calc(100vw - 32px));
-  border: none;
-  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   padding: var(--space-5);
-  box-shadow: 0 12px 40px rgb(0 0 0 / 0.2);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+}
+
+.dialog[open] {
+  animation: dialog-in 200ms var(--ease-out);
 }
 
 .dialog::backdrop {
-  background: rgb(15 20 30 / 0.45);
+  background: rgb(20 18 15 / 0.45);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.dialog[open]::backdrop {
+  animation: backdrop-in 200ms ease;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--space-4);
+  border-radius: 50%;
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
 }
 
 .title {
@@ -16,6 +52,7 @@
 
 .body {
   color: var(--color-text-muted);
+  overflow-wrap: anywhere;
 }
 
 .actions {
@@ -24,4 +61,14 @@
   flex-wrap: wrap;
   gap: var(--space-2);
   margin-top: var(--space-5);
+}
+
+@media (max-width: 480px) {
+  .actions {
+    flex-direction: column-reverse;
+  }
+
+  .actions :global(.btn) {
+    width: 100%;
+  }
 }

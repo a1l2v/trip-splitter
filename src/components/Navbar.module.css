@@ -1,5 +1,10 @@
 .header {
-  background: var(--color-surface);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: color-mix(in srgb, var(--color-bg) 85%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -7,16 +12,23 @@
   max-width: 1040px;
   margin: 0 auto;
   padding: var(--space-2) var(--space-4);
+  min-height: 60px;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-3);
 }
 
 .brand {
-  font-weight: 700;
-  font-size: 1.125rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text);
+  font-weight: 800;
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
 }
 
 .links {
@@ -24,25 +36,74 @@
   margin: 0;
   padding: 0;
   display: flex;
+  align-items: center;
   gap: var(--space-1);
 }
 
 .link {
-  display: inline-block;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
   color: var(--color-text-muted);
   font-weight: 600;
+  font-size: 0.9375rem;
   text-decoration: none;
-}
-
-.link:hover {
-  color: var(--color-text);
-  background: var(--color-bg);
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 .active {
-  color: var(--color-primary);
-  background: #e9effd;
-  box-shadow: inset 0 -2px 0 var(--color-primary);
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+/* "Add expense" is the main action, so it looks like a button. */
+.addLink {
+  color: var(--color-primary-text);
+  background: var(--color-primary);
+  font-weight: 700;
+  transition:
+    background-color 150ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.addLink:active {
+  transform: scale(0.97);
+}
+
+.addActive {
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:not(.addLink):hover {
+    color: var(--color-text);
+    background: var(--color-surface);
+  }
+
+  .addLink:hover {
+    background: var(--color-primary-hover);
+  }
+}
+
+/* Narrow phones: keep the mark and drop the name so the nav fits on one row. */
+@media (max-width: 400px) {
+  .brandName {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .link {
+    padding: 0 10px;
+  }
 }

@@ -7,6 +7,9 @@ afterEach(() => {
   localStorage.clear()
 })
 
+// jsdom has no layout, so scrolling does nothing. Layout scrolls to the top on each page change.
+window.scrollTo = () => undefined
+
 // jsdom does not implement <dialog>'s modal methods. A minimal stand-in is
 // enough for tests: they only need `open` to flip and `close` to fire.
 if (typeof HTMLDialogElement.prototype.showModal !== 'function') {
