@@ -58,14 +58,20 @@ describe('Expenses page', () => {
     const { user } = renderApp('/')
     expect(screen.getByTestId('shown-total')).toHaveTextContent('₹42,249.99')
 
-    await user.selectOptions(screen.getByLabelText('Category'), 'Food')
+    await user.click(screen.getByLabelText('Category'))
+    // Each option shows how many expenses it has, without that count in its name.
+    expect(screen.getByRole('option', { name: 'Food' })).toHaveTextContent('Food2')
+    expect(screen.getByRole('option', { name: 'All categories' })).toHaveTextContent('6')
+    await user.click(screen.getByRole('option', { name: 'Food' }))
+    expect(screen.getByLabelText('Category')).toHaveTextContent('Food')
     expect(descriptionsInTable()).toEqual(['Groceries', 'Beach shack dinner'])
     expect(screen.getByTestId('shown-total')).toHaveTextContent('₹4,250.00')
   })
 
   it('shows an empty state for a category with no expenses', async () => {
     const { user } = renderApp('/')
-    await user.selectOptions(screen.getByLabelText('Category'), 'Other')
+    await user.click(screen.getByLabelText('Category'))
+    await user.click(screen.getByRole('option', { name: 'Other' }))
     expect(screen.getByText('No Other expenses')).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
 

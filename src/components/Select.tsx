@@ -10,6 +10,8 @@ export interface SelectOption<T extends string> {
   label: string
   /** Shown before the label, in the list and in the closed field. */
   icon?: ReactNode
+  /** Small extra detail on the right of the option in the list, such as a count. */
+  meta?: string
 }
 
 interface SelectProps<T extends string> {
@@ -19,6 +21,8 @@ interface SelectProps<T extends string> {
   options: readonly SelectOption<T>[]
   placeholder: string
   onChange: (value: T) => void
+  /** Which edge of the field the open list lines up with. Use 'end' near the right of the page. */
+  align?: 'start' | 'end'
   'aria-invalid'?: boolean
   'aria-describedby'?: string
 }
@@ -28,7 +32,15 @@ interface SelectProps<T extends string> {
  * "select-only combobox" pattern: focus stays on the button, and the
  * highlighted option is announced through aria-activedescendant.
  */
-export function Select<T extends string>({ id, value, options, placeholder, onChange, ...aria }: SelectProps<T>) {
+export function Select<T extends string>({
+  id,
+  value,
+  options,
+  placeholder,
+  onChange,
+  align = 'start',
+  ...aria
+}: SelectProps<T>) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -149,7 +161,7 @@ export function Select<T extends string>({ id, value, options, placeholder, onCh
         <ul
           id={listId}
           role="listbox"
-          className={cx('popover', styles.list)}
+          className={cx('popover', styles.list, align === 'end' && styles.alignEnd)}
           // Keep focus on the button when an option is clicked.
           onMouseDown={(event) => {
             event.preventDefault()
@@ -171,6 +183,12 @@ export function Select<T extends string>({ id, value, options, placeholder, onCh
             >
               {option.icon}
               <span className={styles.optionLabel}>{option.label}</span>
+              {option.meta !== undefined && (
+                // The count is a visual extra; the option's name stays the label alone.
+                <span className={styles.meta} aria-hidden="true">
+                  {option.meta}
+                </span>
+              )}
               {index === selectedIndex && (
                 <span className={styles.check}>
                   <CheckIcon size={16} />

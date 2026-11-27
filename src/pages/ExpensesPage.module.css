@@ -87,10 +87,8 @@
   color: var(--color-text-muted);
 }
 
-.filter select {
-  width: auto;
-  min-width: 170px;
-  min-height: 40px;
+.filter > :last-child {
+  width: 210px;
 }
 
 .empty {
@@ -153,7 +151,8 @@
     width: 100%;
   }
 
-  .filter select {
+  .filter > :last-child {
     flex: 1;
+    width: auto;
   }
 }

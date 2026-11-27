@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { ConfirmDialog } from '../components/ConfirmDialog'
-import { FilterIcon, PlusIcon, ReceiptIcon } from '../components/icons'
+import { CategoryIcon, FilterIcon, GridIcon, PlusIcon, ReceiptIcon } from '../components/icons'
+import { Select } from '../components/Select'
+import type { SelectOption } from '../components/Select'
 import { BalanceList } from '../features/expenses/BalanceList'
 import { ExpenseTable } from '../features/expenses/ExpenseTable'
 import { FlashMessage } from '../features/expenses/FlashMessage'
@@ -11,7 +13,7 @@ import { formatPaise } from '../lib/money'
 import { useAppDispatch, useAppSelector } from '../store/hooks'
 import { selectBalances, selectExpensesNewestFirst, selectMemberNames, selectMembers } from '../store/selectors'
 import { expenseDeleted } from '../store/tripSlice'
-import { CATEGORIES, isCategory } from '../types'
+import { CATEGORIES } from '../types'
 import type { Category, Expense } from '../types'
 import styles from './ExpensesPage.module.css'
 
@@ -66,6 +68,28 @@ export function ExpensesPage() {
   }, [location, navigate])
 
   const tripTotal = expenses.reduce((sum, expense) => sum + expense.amount, 0)
+  const filterOptions: SelectOption<CategoryFilter>[] = [
+    {
+      value: 'All',
+      label: 'All categories',
+      icon: (
+        <span className="cat-icon" aria-hidden="true">
+          <GridIcon size={16} />
+        </span>
+      ),
+      meta: String(expenses.length),
+    },
+    ...CATEGORIES.map((option) => ({
+      value: option,
+      label: option,
+      icon: (
+        <span className="cat-icon" data-category={option} aria-hidden="true">
+          <CategoryIcon category={option} size={16} />
+        </span>
+      ),
+      meta: String(expenses.filter((expense) => expense.category === option).length),
+    })),
+  ]
   const shown = category === 'All' ? expenses : expenses.filter((expense) => expense.category === category)
   const shownTotal = shown.reduce((sum, expense) => sum + expense.amount, 0)
 
@@ -142,22 +166,14 @@ export function ExpensesPage() {
                 <FilterIcon size={16} />
                 Category
               </label>
-              <select
+              <Select
                 id="category-filter"
-                className="input"
                 value={category}
-                onChange={(event) => {
-                  const value = event.target.value
-                  setCategory(isCategory(value) ? value : 'All')
-                }}
-              >
-                <option value="All">All categories</option>
-                {CATEGORIES.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
+                options={filterOptions}
+                placeholder="All categories"
+                align="end"
+                onChange={setCategory}
+              />
             </div>
           )}
         </div>
