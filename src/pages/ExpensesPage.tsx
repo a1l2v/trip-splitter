@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { RollingNumber } from '../components/RollingNumber'
 import { CategoryIcon, FilterIcon, GridIcon, PlusIcon, ReceiptIcon } from '../components/icons'
 import { Select } from '../components/Select'
 import type { SelectOption } from '../components/Select'
@@ -113,11 +114,15 @@ export function ExpensesPage() {
         <dl className={styles.stats}>
           <div className={styles.stat}>
             <dt>Total spent</dt>
-            <dd className="num">{formatPaise(tripTotal)}</dd>
+            <dd>
+              <RollingNumber id="total-spent" value={formatPaise(tripTotal)} />
+            </dd>
           </div>
           <div className={styles.stat}>
             <dt>Expenses</dt>
-            <dd className="num">{expenses.length}</dd>
+            <dd>
+              <RollingNumber id="expense-count" value={String(expenses.length)} />
+            </dd>
           </div>
           <div className={styles.stat}>
             <dt>People</dt>
@@ -154,8 +159,8 @@ export function ExpensesPage() {
             {shown.length > 0 && (
               <p className={styles.sectionNote} aria-live="polite">
                 {plural(shown.length, 'expense', 'expenses')}, total{' '}
-                <strong className="num" data-testid="shown-total">
-                  {formatPaise(shownTotal)}
+                <strong data-testid="shown-total">
+                  <RollingNumber id="shown-total" value={formatPaise(shownTotal)} />
                 </strong>
               </p>
             )}

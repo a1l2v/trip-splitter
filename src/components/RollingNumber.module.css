@@ -1,0 +1,73 @@
+.roll {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.track {
+  display: inline-flex;
+  --row: 1.2em;
+  line-height: var(--row);
+}
+
+/* A window one row tall. */
+.digit,
+.symbol {
+  display: inline-block;
+  height: var(--row);
+  overflow: hidden;
+}
+
+/* The 0 to 9 column. It slides up by one row per step. */
+.digit::before {
+  content: '0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9';
+  display: block;
+  white-space: pre;
+  text-align: center;
+  transform: translateY(calc(var(--n) * var(--row) * -1));
+  transition: transform 750ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.symbol::before {
+  content: attr(data-char);
+}
+
+.digit[data-digit='0'] {
+  --n: 0;
+}
+
+.digit[data-digit='1'] {
+  --n: 1;
+}
+
+.digit[data-digit='2'] {
+  --n: 2;
+}
+
+.digit[data-digit='3'] {
+  --n: 3;
+}
+
+.digit[data-digit='4'] {
+  --n: 4;
+}
+
+.digit[data-digit='5'] {
+  --n: 5;
+}
+
+.digit[data-digit='6'] {
+  --n: 6;
+}
+
+.digit[data-digit='7'] {
+  --n: 7;
+}
+
+.digit[data-digit='8'] {
+  --n: 8;
+}
+
+.digit[data-digit='9'] {
+  --n: 9;
+}

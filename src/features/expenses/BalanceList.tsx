@@ -1,3 +1,4 @@
+import { RollingNumber } from '../../components/RollingNumber'
 import { balanceStatus } from '../../lib/balances'
 import type { BalanceStatus, MemberBalance } from '../../lib/balances'
 import { cx } from '../../lib/classNames'
@@ -32,7 +33,11 @@ export function BalanceList({ balances }: BalanceListProps) {
               {status !== 'settled' && (
                 <>
                   {' '}
-                  <span className={cx(styles.amount, 'num')}>{formatPaise(Math.abs(balance))}</span>
+                  <RollingNumber
+                    id={`balance-${member.id}`}
+                    value={formatPaise(Math.abs(balance))}
+                    className={styles.amount}
+                  />
                 </>
               )}
             </span>
