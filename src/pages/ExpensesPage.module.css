@@ -11,7 +11,28 @@
   gap: var(--space-4) var(--space-5);
 }
 
-/* One panel, three figures split by thin lines. */
+/* Title, then who is on the trip and when. */
+.titleBlock {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.trip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) 10px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+/* On the page background, the faces' ring matches the page, not a card. */
+.trip > :first-child > * {
+  box-shadow: 0 0 0 2px var(--color-bg);
+}
+
+/* One panel, two figures split by thin lines. */
 .stats {
   display: flex;
   margin: 0;

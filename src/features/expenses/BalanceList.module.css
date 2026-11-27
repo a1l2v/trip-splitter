@@ -57,23 +57,8 @@
   color: var(--color-success);
 }
 
-.getsBack :global(.avatar) {
-  color: var(--color-success);
-  background: var(--color-success-soft);
-}
-
 .owes .amount {
   color: var(--color-danger);
-}
-
-.owes :global(.avatar) {
-  color: var(--color-danger);
-  background: var(--color-danger-soft);
-}
-
-.settled :global(.avatar) {
-  color: var(--color-text-muted);
-  background: var(--color-surface-muted);
 }
 
 /* Keep the content above the pulse layer. */

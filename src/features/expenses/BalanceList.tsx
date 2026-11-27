@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { MemberAvatar } from '../../components/MemberAvatar'
 import { RollingNumber } from '../../components/RollingNumber'
 import { useCaughtUp } from '../../components/useCaughtUp'
 import { balanceStatus } from '../../lib/balances'
@@ -10,6 +11,8 @@ import styles from './BalanceList.module.css'
 
 interface BalanceListProps {
   balances: readonly MemberBalance[]
+  /** Member id -> colour, so each person's avatar matches the rest of the app. */
+  tones?: Readonly<Record<string, number>>
 }
 
 const STATUS_LABELS: Record<BalanceStatus, string> = {
@@ -23,7 +26,7 @@ const lastShares = new Map<string, number>()
 /** Each member's last status, so a change can be shown with a pulse. */
 const lastStatuses = new Map<string, BalanceStatus>()
 
-export function BalanceList({ balances }: BalanceListProps) {
+export function BalanceList({ balances, tones = {} }: BalanceListProps) {
   // Bars are relative to the biggest balance, so the largest one is full width.
   const largest = Math.max(0, ...balances.map(({ balance }) => Math.abs(balance)))
   return (
@@ -32,6 +35,7 @@ export function BalanceList({ balances }: BalanceListProps) {
         <BalanceCard
           key={member.id}
           member={member}
+          tone={tones[member.id] ?? 0}
           balance={balance}
           share={largest === 0 ? 0 : Math.abs(balance) / largest}
         />
@@ -42,12 +46,13 @@ export function BalanceList({ balances }: BalanceListProps) {
 
 interface BalanceCardProps {
   member: Member
+  tone: number
   balance: number
   /** 0 to 1: this balance compared with the largest one. */
   share: number
 }
 
-function BalanceCard({ member, balance, share }: BalanceCardProps) {
+function BalanceCard({ member, tone, balance, share }: BalanceCardProps) {
   const status = balanceStatus(balance)
   // The first time ever, bars grow from nothing; after that, from their last length.
   const shownShare = useCaughtUp(lastShares, member.id, share, 0)
@@ -65,9 +70,7 @@ function BalanceCard({ member, balance, share }: BalanceCardProps) {
     <li className={cx(styles.item, styles[status])}>
       {pulses > 0 && <span key={pulses} className={styles.pulse} aria-hidden="true" />}
       <span className={styles.who}>
-        <span className="avatar" aria-hidden="true">
-          {member.name.charAt(0).toUpperCase()}
-        </span>
+        <MemberAvatar member={member} tone={tone} />
         <span className={styles.name}>{member.name}</span>
       </span>
       <span className={styles.figure}>

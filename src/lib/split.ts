@@ -87,7 +87,7 @@ export function splitMemberIds(split: Split): string[] {
   return split.type === 'equal' ? [...new Set(split.memberIds)] : Object.keys(split.shares)
 }
 
-const SPLIT_TYPE_LABELS: Record<Split['type'], string> = {
+export const SPLIT_TYPE_LABELS: Record<Split['type'], string> = {
   equal: 'Equally',
   exact: 'Exact amounts',
   percent: 'Percentages',

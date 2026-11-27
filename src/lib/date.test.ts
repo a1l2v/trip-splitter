@@ -4,6 +4,7 @@ import {
   addMonths,
   compareMonths,
   formatDate,
+  formatDateRange,
   formatLongDate,
   formatMonth,
   isValidISODate,
@@ -44,5 +45,17 @@ describe('date helpers', () => {
     expect(weeks.every((week) => week.length === 7)).toBe(true)
     expect(weeks.flat().filter((day) => day !== null)).toHaveLength(31)
     expect(weeks.at(-1)?.at(1)).toBe('2026-03-31')
+  })
+})
+
+describe('formatDateRange', () => {
+  it('writes the shared month and year once', () => {
+    expect(formatDateRange('2026-03-12', '2026-03-15')).toBe('12 – 15 Mar 2026')
+    expect(formatDateRange('2026-02-28', '2026-03-03')).toBe('28 Feb – 3 Mar 2026')
+    expect(formatDateRange('2025-12-30', '2026-01-02')).toBe('30 Dec 2025 – 2 Jan 2026')
+  })
+
+  it('shows one date when the range is a single day', () => {
+    expect(formatDateRange('2026-03-12', '2026-03-12')).toBe('12 Mar 2026')
   })
 })

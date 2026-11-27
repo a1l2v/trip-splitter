@@ -1,5 +1,6 @@
 import { createSelector } from '@reduxjs/toolkit'
 import { computeBalances } from '../lib/balances'
+import { memberTone } from '../lib/members'
 import type { RootState } from './store'
 
 export const selectMembers = (state: RootState) => state.trip.members
@@ -15,7 +16,7 @@ export const selectExpensesNewestFirst = createSelector([selectExpenses], (expen
 
 export const selectBalances = createSelector([selectMembers, selectExpenses], computeBalances)
 
-/** Member id -> name, for showing "Paid by". */
-export const selectMemberNames = createSelector([selectMembers], (members) =>
-  Object.fromEntries(members.map((member) => [member.id, member.name])),
+/** Member id -> colour, so each person keeps one colour across the app. */
+export const selectMemberTones = createSelector([selectMembers], (members) =>
+  Object.fromEntries(members.map((member, index) => [member.id, memberTone(index)])),
 )

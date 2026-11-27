@@ -1,17 +1,20 @@
 import { useEffect, useRef } from 'react'
 import { TrashIcon } from '../../components/icons'
+import { AvatarStack, MemberAvatar } from '../../components/MemberAvatar'
 import { cx } from '../../lib/classNames'
 import { formatDate } from '../../lib/date'
 import { formatPaise } from '../../lib/money'
 import { EASE_OUT, canAnimate } from '../../lib/motion'
-import { describeSplit } from '../../lib/split'
-import type { Expense } from '../../types'
+import { SPLIT_TYPE_LABELS, describeSplit, splitMemberIds } from '../../lib/split'
+import type { Expense, Member } from '../../types'
 import styles from './ExpenseTable.module.css'
 import { useRowMotion } from './useRowMotion'
 
 interface ExpenseTableProps {
   expenses: readonly Expense[]
-  memberNames: Readonly<Record<string, string>>
+  members: readonly Member[]
+  /** Member id -> colour, from selectMemberTones. */
+  tones: Readonly<Record<string, number>>
   onDelete: (expense: Expense) => void
   /** The expense that was just added; its row glows for a moment. */
   highlightId?: string | null
@@ -27,13 +30,15 @@ interface ExpenseTableProps {
  */
 export function ExpenseTable({
   expenses,
-  memberNames,
+  members,
+  tones,
   onDelete,
   highlightId = null,
   leavingId = null,
   onLeft,
 }: ExpenseTableProps) {
   const bodyRef = useRef<HTMLTableSectionElement>(null)
+  const byId = new Map(members.map((member) => [member.id, member]))
   useRowMotion(
     bodyRef,
     expenses.map((expense) => expense.id),
@@ -101,13 +106,21 @@ export function ExpenseTable({
                 </span>
               </td>
               <td data-label="Paid by" className={styles.paidBy}>
-                {memberNames[expense.paidBy] ?? 'Unknown member'}
+                <PaidBy member={byId.get(expense.paidBy)} tone={tones[expense.paidBy] ?? 0} />
               </td>
               <td data-label="Amount" className={cx(styles.numeric, styles.amount)}>
                 {formatPaise(expense.amount)}
               </td>
               <td data-label="Split" className={styles.split}>
-                {describeSplit(expense.split)}
+                {/* Faces for the eye; the full "Equally, 5 people" for screen readers. */}
+                <span className="visually-hidden">{describeSplit(expense.split)}</span>
+                <span className={styles.splitShown} aria-hidden="true">
+                  <AvatarStack
+                    members={splitMemberIds(expense.split).flatMap((id) => byId.get(id) ?? [])}
+                    tones={tones}
+                  />
+                  <span className={styles.splitType}>{SPLIT_TYPE_LABELS[expense.split.type]}</span>
+                </span>
               </td>
               <td className={styles.actions}>
                 <button
@@ -127,5 +140,15 @@ export function ExpenseTable({
         </tbody>
       </table>
     </div>
+  )
+}
+
+function PaidBy({ member, tone }: { member: Member | undefined; tone: number }) {
+  if (member === undefined) return 'Unknown member'
+  return (
+    <span className={styles.payer}>
+      <MemberAvatar member={member} tone={tone} size="xs" />
+      <span className={styles.payerName}>{member.name}</span>
+    </span>
   )
 }

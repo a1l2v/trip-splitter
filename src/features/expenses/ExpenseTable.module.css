@@ -71,6 +71,23 @@
   font-weight: 700;
 }
 
+.payer {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Faces of everyone in the split, with the split type in small text below. */
+.splitShown {
+  display: inline-grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+.splitType {
+  font-size: 0.8125rem;
+}
+
 .split {
   font-size: 0.875rem;
   color: var(--color-text-muted);
@@ -196,6 +213,17 @@
 
   .paidBy::before {
     content: '· Paid by ';
+  }
+
+  /* Cards have room to put the faces and the split type side by side. */
+  .splitShown {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .payer {
+    display: inline;
   }
 
   .category {

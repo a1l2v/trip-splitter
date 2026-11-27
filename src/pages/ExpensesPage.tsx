@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { AvatarStack } from '../components/MemberAvatar'
 import { RollingNumber } from '../components/RollingNumber'
 import { CategoryIcon, FilterIcon, GridIcon, PlusIcon, ReceiptIcon } from '../components/icons'
 import { Select } from '../components/Select'
@@ -11,9 +12,10 @@ import { FlashMessage } from '../features/expenses/FlashMessage'
 import type { FlashTone } from '../features/expenses/FlashMessage'
 import { readAddedId, readFlash } from '../features/expenses/flash'
 import { cx } from '../lib/classNames'
+import { formatDateRange } from '../lib/date'
 import { formatPaise } from '../lib/money'
 import { useAppDispatch, useAppSelector } from '../store/hooks'
-import { selectBalances, selectExpensesNewestFirst, selectMemberNames, selectMembers } from '../store/selectors'
+import { selectBalances, selectExpensesNewestFirst, selectMemberTones, selectMembers } from '../store/selectors'
 import { expenseDeleted } from '../store/tripSlice'
 import { CATEGORIES } from '../types'
 import type { Category, Expense } from '../types'
@@ -36,7 +38,7 @@ export function ExpensesPage() {
   const dispatch = useAppDispatch()
   const expenses = useAppSelector(selectExpensesNewestFirst)
   const balances = useAppSelector(selectBalances)
-  const memberNames = useAppSelector(selectMemberNames)
+  const tones = useAppSelector(selectMemberTones)
   const members = useAppSelector(selectMembers)
 
   // UI-only state lives in the component, not in Redux.
@@ -73,6 +75,10 @@ export function ExpensesPage() {
   }, [location, navigate])
 
   const tripTotal = expenses.reduce((sum, expense) => sum + expense.amount, 0)
+  // Newest first, so the last expense is the trip's first day.
+  const firstDay = expenses.at(-1)?.date
+  const lastDay = expenses[0]?.date
+  const tripDates = firstDay === undefined || lastDay === undefined ? null : formatDateRange(firstDay, lastDay)
   const filterOptions: SelectOption<CategoryFilter>[] = [
     {
       value: 'All',
@@ -123,7 +129,22 @@ export function ExpensesPage() {
     <div className={styles.page}>
       <title>Expenses · Trip Splitter</title>
       <header className={styles.pageHeader}>
-        <h1>Expenses</h1>
+        <div className={styles.titleBlock}>
+          <h1>Expenses</h1>
+          <p className={styles.trip}>
+            <AvatarStack members={members} tones={tones} max={5} />
+            <span>
+              {tripDates !== null && (
+                <>
+                  <time dateTime={firstDay}>{tripDates}</time>
+                  <span aria-hidden="true"> · </span>
+                  <span className="visually-hidden">, </span>
+                </>
+              )}
+              {plural(members.length, 'person', 'people')}
+            </span>
+          </p>
+        </div>
         <dl className={styles.stats}>
           <div className={styles.stat}>
             <dt>Total spent</dt>
@@ -136,10 +157,6 @@ export function ExpensesPage() {
             <dd>
               <RollingNumber id="expense-count" value={String(expenses.length)} />
             </dd>
-          </div>
-          <div className={styles.stat}>
-            <dt>People</dt>
-            <dd className="num">{members.length}</dd>
           </div>
         </dl>
       </header>
@@ -160,7 +177,7 @@ export function ExpensesPage() {
           <h2 id="balances-heading">Balances</h2>
           <p className={styles.sectionNote}>What each person gets back or owes after every expense.</p>
         </div>
-        <BalanceList balances={balances} />
+        <BalanceList balances={balances} tones={tones} />
       </section>
 
       <section aria-labelledby="expenses-heading" className={styles.section}>
@@ -229,7 +246,8 @@ export function ExpensesPage() {
         ) : (
           <ExpenseTable
             expenses={shown}
-            memberNames={memberNames}
+            members={members}
+            tones={tones}
             onDelete={setPendingDelete}
             highlightId={addedId}
             leavingId={leavingId}

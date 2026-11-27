@@ -5,6 +5,7 @@ import { AlertIcon, CategoryIcon, CheckIcon } from '../../components/icons'
 import { Select } from '../../components/Select'
 import type { SelectOption } from '../../components/Select'
 import { canAnimate } from '../../lib/motion'
+import { memberTone } from '../../lib/members'
 import { DESCRIPTION_MAX_LENGTH, emptyFormValues, validateExpenseForm } from '../../lib/validation'
 import type { ExpenseFormErrors, ExpenseFormValues } from '../../lib/validation'
 import { CATEGORIES } from '../../types'
@@ -97,7 +98,7 @@ export function ExpenseForm({ members, today, onSave, onCancel }: ExpenseFormPro
     value: member.id,
     label: member.name,
     icon: (
-      <span className="avatar avatar-sm" data-tone={index % 5} aria-hidden="true">
+      <span className="avatar avatar-sm" data-tone={memberTone(index)} aria-hidden="true">
         {member.name.charAt(0).toUpperCase()}
       </span>
     ),

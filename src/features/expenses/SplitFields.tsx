@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { AlertIcon, CheckIcon } from '../../components/icons'
 import { useSlidingIndicator } from '../../components/useSlidingIndicator'
 import { cx } from '../../lib/classNames'
+import { memberTone } from '../../lib/members'
 import { formatPaise, parseAmount } from '../../lib/money'
 import { computeShares } from '../../lib/split'
 import { assignedFraction, exactSplitProgress, percentSplitProgress } from '../../lib/validation'
@@ -157,7 +158,7 @@ function EqualMembers({ members, selected, amountPaise, error, onChange }: Equal
             <label
               key={member.id}
               className={cx(styles.chip, error !== undefined && styles.chipInvalid)}
-              data-tone={index % 5}
+              data-tone={memberTone(index)}
             >
               <input
                 type="checkbox"
@@ -221,7 +222,7 @@ function ShareInputs({ kind, legend, members, raw, errors, progress, fraction, o
             .join(' ')
           return (
             <div key={member.id} className={styles.shareRow}>
-              <span className="avatar" data-tone={index % 5} aria-hidden="true">
+              <span className="avatar" data-tone={memberTone(index)} aria-hidden="true">
                 {initial(member)}
               </span>
               <label htmlFor={id} className={styles.shareName}>

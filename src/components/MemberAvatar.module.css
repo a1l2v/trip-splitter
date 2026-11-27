@@ -1,0 +1,32 @@
+/* Two classes, so it wins over the global .avatar size whichever loads last. */
+.xs.xs {
+  width: 24px;
+  height: 24px;
+  font-size: 0.6875rem;
+}
+
+.stack {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Each face overlaps the one before it, with a ring in the background colour. */
+.item {
+  display: inline-grid;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+
+.item + .item {
+  margin-left: -6px;
+}
+
+.extra {
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  background: var(--color-surface-muted);
+}

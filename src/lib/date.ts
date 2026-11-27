@@ -32,6 +32,19 @@ export function formatDate(value: string): string {
   return `${String(Number(day))} ${monthName} ${year}`
 }
 
+/**
+ * "12 – 15 Mar 2026", "28 Feb – 3 Mar 2026" or "30 Dec 2025 – 2 Jan 2026":
+ * the shared month and year are only written once.
+ */
+export function formatDateRange(from: string, to: string): string {
+  if (from === to) return formatDate(from)
+  const [fromDay = '', fromMonth = '', fromYear = ''] = formatDate(from).split(' ')
+  const end = formatDate(to)
+  if (end.endsWith(`${fromMonth} ${fromYear}`)) return `${fromDay} – ${end}`
+  if (end.endsWith(fromYear)) return `${fromDay} ${fromMonth} – ${end}`
+  return `${formatDate(from)} – ${end}`
+}
+
 const LONG_MONTHS = [
   'January',
   'February',
