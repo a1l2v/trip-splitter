@@ -32,19 +32,47 @@
 }
 
 .links {
+  position: relative;
   list-style: none;
   margin: 0 0 0 auto;
-  padding: 0;
+  padding: 3px;
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface-muted);
+}
+
+/* The current page's white highlight; Navbar slides it between the links. */
+.indicatorItem {
+  display: contents;
+}
+
+.indicator {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  opacity: 0;
+}
+
+.indicator[data-ready='true'] {
+  transition:
+    transform 320ms var(--ease-out),
+    width 320ms var(--ease-out),
+    opacity 150ms ease;
 }
 
 .link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: 34px;
   padding: 0 var(--space-3);
   border-radius: var(--radius-sm);
   color: var(--color-text-muted);
@@ -53,42 +81,26 @@
   text-decoration: none;
   white-space: nowrap;
   transition:
-    background-color 150ms ease,
-    color 150ms ease;
+    color 150ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.link:active {
+  transform: scale(0.97);
 }
 
 .active {
   color: var(--color-text);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
 }
 
-/* "Add expense" is the main action, so it looks like a button. */
-.addLink {
-  color: var(--color-primary-text);
-  background: var(--color-primary);
-  font-weight: 700;
-  transition:
-    background-color 150ms ease,
-    transform 160ms var(--ease-out);
-}
-
-.addLink:active {
-  transform: scale(0.97);
-}
-
-.addActive {
-  box-shadow: 0 0 0 3px var(--color-primary-soft);
+/* The plus stays teal, so "Add expense" still reads as the main action. */
+.addLink svg {
+  color: var(--color-primary);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .link:not(.addLink):hover {
+  .link:not(.active):hover {
     color: var(--color-text);
-    background: var(--color-surface);
-  }
-
-  .addLink:hover {
-    background: var(--color-primary-hover);
   }
 }
 

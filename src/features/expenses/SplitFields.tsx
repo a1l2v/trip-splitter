@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { AlertIcon, CheckIcon } from '../../components/icons'
+import { useSlidingIndicator } from '../../components/useSlidingIndicator'
 import { cx } from '../../lib/classNames'
 import { formatPaise, parseAmount } from '../../lib/money'
 import { computeShares } from '../../lib/split'
@@ -19,10 +20,7 @@ function toSplitType(value: string): SplitType | null {
   return SPLIT_OPTIONS.find((option) => option.type === value)?.type ?? null
 }
 
-type SplitValues = Pick<
-  ExpenseFormValues,
-  'amount' | 'splitType' | 'equalMemberIds' | 'exactShares' | 'percentShares'
->
+type SplitValues = Pick<ExpenseFormValues, 'amount' | 'splitType' | 'equalMemberIds' | 'exactShares' | 'percentShares'>
 
 interface SplitFieldsProps {
   members: readonly Member[]
@@ -53,24 +51,12 @@ export function SplitFields({
   const indicatorRef = useRef<HTMLSpanElement>(null)
 
   // Slide the white highlight under whichever split type is chosen.
-  useLayoutEffect(() => {
-    const segmented = segmentedRef.current
-    const indicator = indicatorRef.current
-    if (segmented === null || indicator === null) return
-    function place() {
-      const checked = segmented?.querySelector('input:checked')?.closest('label')
-      if (checked === null || checked === undefined || indicator === null) return
-      indicator.style.width = `${String(checked.offsetWidth)}px`
-      indicator.style.transform = `translateX(${String(checked.offsetLeft)}px)`
-    }
-    place()
-    // Only animate moves after the first placement, and keep it right on resize.
-    indicator.dataset.ready = 'true'
-    window.addEventListener('resize', place)
-    return () => {
-      window.removeEventListener('resize', place)
-    }
-  }, [values.splitType])
+  useSlidingIndicator(
+    segmentedRef,
+    indicatorRef,
+    (container) => container.querySelector('input:checked')?.closest('label') ?? null,
+    values.splitType,
+  )
 
   return (
     <div className={styles.section}>

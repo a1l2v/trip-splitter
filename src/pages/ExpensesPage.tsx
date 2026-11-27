@@ -10,6 +10,7 @@ import { ExpenseTable } from '../features/expenses/ExpenseTable'
 import { FlashMessage } from '../features/expenses/FlashMessage'
 import type { FlashTone } from '../features/expenses/FlashMessage'
 import { readAddedId, readFlash } from '../features/expenses/flash'
+import { cx } from '../lib/classNames'
 import { formatPaise } from '../lib/money'
 import { useAppDispatch, useAppSelector } from '../store/hooks'
 import { selectBalances, selectExpensesNewestFirst, selectMemberNames, selectMembers } from '../store/selectors'
@@ -169,8 +170,9 @@ export function ExpensesPage() {
               All expenses
             </h2>
             {shown.length > 0 && (
-              <p className={styles.sectionNote} aria-live="polite">
-                {plural(shown.length, 'expense', 'expenses')}, total{' '}
+              <p className={cx(styles.sectionNote, styles.summary)} aria-live="polite">
+                <span>{plural(shown.length, 'expense', 'expenses')}</span>
+                <span className="visually-hidden">, total</span>
                 <strong data-testid="shown-total">
                   <RollingNumber id="shown-total" value={formatPaise(shownTotal)} />
                 </strong>
