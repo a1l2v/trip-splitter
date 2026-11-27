@@ -132,11 +132,15 @@ function EqualMembers({ members, selected, amountPaise, error, onChange }: Equal
     <fieldset className={styles.fieldset} aria-describedby={error !== undefined ? SPLIT_ERROR_ID : undefined}>
       <legend className={styles.label}>Split equally between</legend>
       <div className={styles.chips}>
-        {members.map((member) => {
+        {members.map((member, index) => {
           const checked = selected.includes(member.id)
           const share = preview?.[member.id]
           return (
-            <label key={member.id} className={cx(styles.chip, error !== undefined && styles.chipInvalid)}>
+            <label
+              key={member.id}
+              className={cx(styles.chip, error !== undefined && styles.chipInvalid)}
+              data-tone={index % 5}
+            >
               <input
                 type="checkbox"
                 className="visually-hidden"

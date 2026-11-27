@@ -398,29 +398,29 @@ select.input {
 }
 
 /* Each member gets a colour, picked by their position in the trip. */
-.avatar[data-tone='0'] {
-  --cat: var(--cat-travel);
+[data-tone='0'] {
+  --tone: var(--cat-travel);
 }
 
-.avatar[data-tone='1'] {
-  --cat: var(--cat-stay);
+[data-tone='1'] {
+  --tone: var(--cat-stay);
 }
 
-.avatar[data-tone='2'] {
-  --cat: var(--cat-food);
+[data-tone='2'] {
+  --tone: var(--cat-food);
 }
 
-.avatar[data-tone='3'] {
-  --cat: var(--cat-activities);
+[data-tone='3'] {
+  --tone: var(--cat-activities);
 }
 
-.avatar[data-tone='4'] {
-  --cat: var(--cat-other);
+[data-tone='4'] {
+  --tone: var(--cat-other);
 }
 
 .avatar[data-tone] {
-  color: var(--cat);
-  background: color-mix(in srgb, var(--cat) 15%, var(--color-surface));
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 15%, var(--color-surface));
 }
 
 .avatar-sm {

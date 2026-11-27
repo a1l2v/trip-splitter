@@ -5,6 +5,7 @@ import { FilterIcon, PlusIcon, ReceiptIcon } from '../components/icons'
 import { BalanceList } from '../features/expenses/BalanceList'
 import { ExpenseTable } from '../features/expenses/ExpenseTable'
 import { FlashMessage } from '../features/expenses/FlashMessage'
+import type { FlashTone } from '../features/expenses/FlashMessage'
 import { readFlash } from '../features/expenses/flash'
 import { formatPaise } from '../lib/money'
 import { useAppDispatch, useAppSelector } from '../store/hooks'
@@ -15,6 +16,13 @@ import type { Category, Expense } from '../types'
 import styles from './ExpensesPage.module.css'
 
 type CategoryFilter = Category | 'All'
+
+interface Flash {
+  message: string
+  tone: FlashTone
+  /** Changes for every new toast, so a second one restarts its timer and animation. */
+  id: number
+}
 
 function plural(count: number, one: string, many: string) {
   return `${count} ${count === 1 ? one : many}`
@@ -33,7 +41,10 @@ export function ExpensesPage() {
 
   const location = useLocation()
   const navigate = useNavigate()
-  const [flash, setFlash] = useState(() => readFlash(location.state))
+  const [flash, setFlash] = useState<Flash | null>(() => {
+    const message = readFlash(location.state)
+    return message === null ? null : { message, tone: 'success', id: 0 }
+  })
   const listHeadingRef = useRef<HTMLHeadingElement>(null)
   const focusListAfterDelete = useRef(false)
 
@@ -61,6 +72,11 @@ export function ExpensesPage() {
   function confirmDelete() {
     if (pendingDelete === null) return
     dispatch(expenseDeleted(pendingDelete.id))
+    setFlash({
+      message: `"${pendingDelete.description}" was deleted.`,
+      tone: 'danger',
+      id: (flash?.id ?? 0) + 1,
+    })
     focusListAfterDelete.current = true
     setPendingDelete(null)
   }
@@ -88,7 +104,9 @@ export function ExpensesPage() {
 
       {flash !== null && (
         <FlashMessage
-          message={flash}
+          key={flash.id}
+          message={flash.message}
+          tone={flash.tone}
           onDismiss={() => {
             setFlash(null)
           }}

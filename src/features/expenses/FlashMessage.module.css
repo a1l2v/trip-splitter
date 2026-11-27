@@ -38,6 +38,17 @@
   color: var(--color-bg);
 }
 
+/* Deleted: the whole toast turns red. */
+.danger {
+  background: var(--color-danger);
+  color: var(--color-bg);
+}
+
+.danger .icon {
+  background: color-mix(in srgb, var(--color-bg) 22%, transparent);
+  color: var(--color-bg);
+}
+
 .message {
   overflow-wrap: anywhere;
 }

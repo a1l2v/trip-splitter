@@ -96,6 +96,7 @@ describe('Expenses page', () => {
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }))
     expect(store.getState().trip.expenses).toHaveLength(5)
     expect(screen.queryByRole('cell', { name: 'Villa booking' })).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('"Villa booking" was deleted.')
     // The deleted row's button is gone, so focus moves to the list heading.
     expect(screen.getByRole('heading', { name: 'All expenses' })).toHaveFocus()
     // Aarav no longer gets back the villa money: 18,554.20 - 24,000 + 4,800.
