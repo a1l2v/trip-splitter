@@ -88,13 +88,14 @@ export function MapIcon({ size }: { size?: number }) {
   )
 }
 
-/** The app's mark: a circle split into two halves. */
+/** The app's mark: a map pin split into two halves, one solid and one faded. */
 export function LogoMark({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
       <rect width="32" height="32" rx="9" fill="var(--color-primary)" />
-      <path d="M16 7a9 9 0 0 1 0 18Z" fill="var(--color-primary-text)" />
-      <circle cx="16" cy="16" r="9" fill="none" stroke="var(--color-primary-text)" strokeWidth="2.2" />
+      <path d="M16 26s-7-6.6-7-12a7 7 0 0 1 7-7Z" fill="var(--color-primary-text)" />
+      <path d="M16 26s7-6.6 7-12a7 7 0 0 0-7-7Z" fill="var(--color-primary-text)" opacity="0.55" />
+      <circle cx="16" cy="14" r="2.6" fill="var(--color-primary)" />
     </svg>
   )
 }
