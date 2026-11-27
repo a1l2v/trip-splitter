@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import type { SubmitEvent } from 'react'
-import { AlertIcon, CheckIcon } from '../../components/icons'
+import { DatePicker } from '../../components/DatePicker'
+import { AlertIcon, CategoryIcon, CheckIcon } from '../../components/icons'
+import { Select } from '../../components/Select'
+import type { SelectOption } from '../../components/Select'
 import { DESCRIPTION_MAX_LENGTH, emptyFormValues, validateExpenseForm } from '../../lib/validation'
 import type { ExpenseFormErrors, ExpenseFormValues } from '../../lib/validation'
 import { CATEGORIES } from '../../types'
-import type { ExpenseDraft, Member } from '../../types'
+import type { Category, ExpenseDraft, Member } from '../../types'
 import { Field } from './Field'
 import { fieldAria } from './fieldAria'
 import { SplitFields } from './SplitFields'
@@ -17,6 +20,16 @@ interface ExpenseFormProps {
   onSave: (expense: ExpenseDraft) => void
   onCancel: () => void
 }
+
+const CATEGORY_OPTIONS: SelectOption<Category>[] = CATEGORIES.map((category) => ({
+  value: category,
+  label: category,
+  icon: (
+    <span className="cat-icon" data-category={category} aria-hidden="true">
+      <CategoryIcon category={category} size={16} />
+    </span>
+  ),
+}))
 
 function countErrors(errors: ExpenseFormErrors): number {
   const { shares, ...fields } = errors
@@ -59,6 +72,15 @@ export function ExpenseForm({ members, today, onSave, onCancel }: ExpenseFormPro
   }
 
   const descriptionLength = values.description.trim().length
+  const payerOptions: SelectOption<string>[] = members.map((member, index) => ({
+    value: member.id,
+    label: member.name,
+    icon: (
+      <span className="avatar avatar-sm" data-tone={index % 5} aria-hidden="true">
+        {member.name.charAt(0).toUpperCase()}
+      </span>
+    ),
+  }))
 
   return (
     <form ref={formRef} className={styles.form} onSubmit={handleSubmit} noValidate>
@@ -114,57 +136,43 @@ export function ExpenseForm({ members, today, onSave, onCancel }: ExpenseFormPro
           </Field>
 
           <Field id="paidBy" label="Paid by" error={errors.paidBy}>
-            <select
+            <Select
               id="paidBy"
-              className="input"
               value={values.paidBy}
-              onChange={(event) => {
-                update('paidBy', event.target.value)
+              options={payerOptions}
+              placeholder="Choose who paid"
+              onChange={(memberId) => {
+                update('paidBy', memberId)
               }}
               {...fieldAria('paidBy', errors.paidBy)}
-            >
-              <option value="">Choose who paid</option>
-              {members.map((member) => (
-                <option key={member.id} value={member.id}>
-                  {member.name}
-                </option>
-              ))}
-            </select>
+            />
           </Field>
         </div>
 
         <div className={styles.row}>
           <Field id="date" label="Date" error={errors.date}>
-            <input
+            <DatePicker
               id="date"
-              type="date"
-              className="input"
-              max={today}
               value={values.date}
-              onChange={(event) => {
-                update('date', event.target.value)
+              max={today}
+              onChange={(date) => {
+                update('date', date)
               }}
               {...fieldAria('date', errors.date)}
             />
           </Field>
 
           <Field id="category" label="Category" error={errors.category}>
-            <select
+            <Select
               id="category"
-              className="input"
               value={values.category}
-              onChange={(event) => {
-                update('category', event.target.value)
+              options={CATEGORY_OPTIONS}
+              placeholder="Choose a category"
+              onChange={(category) => {
+                update('category', category)
               }}
               {...fieldAria('category', errors.category)}
-            >
-              <option value="">Choose a category</option>
-              {CATEGORIES.map((category) => (
-                <option key={category} value={category}>
-                  {category}
-                </option>
-              ))}
-            </select>
+            />
           </Field>
         </div>
       </div>

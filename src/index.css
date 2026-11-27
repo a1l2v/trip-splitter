@@ -332,24 +332,56 @@ select.input {
   background: currentColor;
 }
 
-.badge[data-category='Food'] {
+[data-category='Food'] {
   --cat: var(--cat-food);
 }
 
-.badge[data-category='Travel'] {
+[data-category='Travel'] {
   --cat: var(--cat-travel);
 }
 
-.badge[data-category='Stay'] {
+[data-category='Stay'] {
   --cat: var(--cat-stay);
 }
 
-.badge[data-category='Activities'] {
+[data-category='Activities'] {
   --cat: var(--cat-activities);
 }
 
-.badge[data-category='Other'] {
+[data-category='Other'] {
   --cat: var(--cat-other);
+}
+
+/* Rounded square holding a category's icon in its colour. */
+.cat-icon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  color: var(--cat, var(--cat-other));
+  background: color-mix(in srgb, var(--cat, var(--cat-other)) 14%, var(--color-surface));
+}
+
+/* Floating panel under a field, used by the date picker and dropdowns. */
+.popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: 30;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  transform-origin: top center;
+  animation: popover-in 160ms var(--ease-out);
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
 }
 
 /* Round initial for a trip member. */
@@ -364,6 +396,38 @@ select.input {
   font-weight: 700;
   color: var(--color-primary);
   background: var(--color-primary-soft);
+}
+
+/* Each member gets a colour, picked by their position in the trip. */
+.avatar[data-tone='0'] {
+  --cat: var(--cat-travel);
+}
+
+.avatar[data-tone='1'] {
+  --cat: var(--cat-stay);
+}
+
+.avatar[data-tone='2'] {
+  --cat: var(--cat-food);
+}
+
+.avatar[data-tone='3'] {
+  --cat: var(--cat-activities);
+}
+
+.avatar[data-tone='4'] {
+  --cat: var(--cat-other);
+}
+
+.avatar[data-tone] {
+  color: var(--cat);
+  background: color-mix(in srgb, var(--cat) 15%, var(--color-surface));
+}
+
+.avatar-sm {
+  width: 28px;
+  height: 28px;
+  font-size: 0.8125rem;
 }
 
 .visually-hidden {

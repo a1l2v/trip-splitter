@@ -186,7 +186,7 @@ function ShareInputs({ kind, legend, members, raw, errors, progress, onChange }:
     <fieldset className={styles.fieldset}>
       <legend className={styles.label}>{legend}</legend>
       <div className={styles.shareList}>
-        {members.map((member) => {
+        {members.map((member, index) => {
           const id = `${kind}-${member.id}`
           const error = errors.shares?.[member.id]
           const describedBy = [error !== undefined ? `${id}-error` : null, splitError !== undefined ? SPLIT_ERROR_ID : null]
@@ -194,7 +194,7 @@ function ShareInputs({ kind, legend, members, raw, errors, progress, onChange }:
             .join(' ')
           return (
             <div key={member.id} className={styles.shareRow}>
-              <span className="avatar" aria-hidden="true">
+              <span className="avatar" data-tone={index % 5} aria-hidden="true">
                 {initial(member)}
               </span>
               <label htmlFor={id} className={styles.shareName}>

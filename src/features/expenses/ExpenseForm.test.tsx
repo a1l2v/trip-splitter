@@ -1,18 +1,35 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { todayISO } from '../../lib/date'
+import { addDays, formatDate, formatLongDate, formatMonth, monthOf, todayISO } from '../../lib/date'
 import { renderApp } from '../../test/renderApp'
+
+type User = ReturnType<typeof renderApp>['user']
 
 /** A date safely in the past, whatever day the tests run. */
 const PAST_DATE = '2026-01-10'
 
-async function fillValidBasics(user: ReturnType<typeof renderApp>['user']) {
+/** Opens a dropdown by its label and clicks an option. */
+async function choose(user: User, label: string, option: string) {
+  await user.click(screen.getByLabelText(label))
+  await user.click(screen.getByRole('option', { name: option }))
+}
+
+/** Opens the date picker, goes back to the right month and clicks the day. */
+async function pickPastDate(user: User, value: string) {
+  await user.click(screen.getByLabelText('Date'))
+  const month = formatMonth(monthOf(value))
+  for (let step = 0; step < 36 && screen.queryByRole('dialog', { name: month }) === null; step += 1) {
+    await user.click(screen.getByRole('button', { name: 'Previous month' }))
+  }
+  await user.click(screen.getByRole('button', { name: formatLongDate(value) }))
+}
+
+async function fillValidBasics(user: User) {
   await user.type(screen.getByLabelText('Description'), 'Sunset cruise')
   await user.type(screen.getByLabelText('Amount (₹)'), '1200.50')
-  await user.selectOptions(screen.getByLabelText('Paid by'), 'Kabir')
-  await user.clear(screen.getByLabelText('Date'))
-  await user.type(screen.getByLabelText('Date'), PAST_DATE)
-  await user.selectOptions(screen.getByLabelText('Category'), 'Activities')
+  await choose(user, 'Paid by', 'Kabir')
+  await pickPastDate(user, PAST_DATE)
+  await choose(user, 'Category', 'Activities')
 }
 
 describe('Add expense form', () => {
@@ -39,17 +56,70 @@ describe('Add expense form', () => {
     expect(screen.getByLabelText('Amount (₹)')).toHaveAccessibleDescription('Amount must be more than ₹0')
   })
 
-  it('rejects a description over 60 characters and a future date', async () => {
+  it('rejects a description over 60 characters', async () => {
     const { user } = renderApp('/expenses/new')
     await fillValidBasics(user)
     await user.clear(screen.getByLabelText('Description'))
     await user.type(screen.getByLabelText('Description'), 'x'.repeat(61))
-    await user.clear(screen.getByLabelText('Date'))
-    await user.type(screen.getByLabelText('Date'), '2999-01-01')
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(screen.getByText('Description must be at most 60 characters')).toBeInTheDocument()
-    expect(screen.getByLabelText('Date')).toHaveAccessibleDescription('Date cannot be in the future')
+  })
+
+  it('does not let you pick a date in the future', async () => {
+    const { user } = renderApp('/expenses/new')
+    await user.click(screen.getByLabelText('Date'))
+    expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled()
+    // Tomorrow is only on screen when it falls in the current month.
+    const tomorrow = screen.queryByRole('button', { name: formatLongDate(addDays(todayISO(), 1)) })
+    if (tomorrow !== null) expect(tomorrow).toBeDisabled()
+    expect(screen.getByRole('button', { name: formatLongDate(todayISO()) })).toBeEnabled()
+  })
+
+  it('date picker works with the keyboard', async () => {
+    const { user } = renderApp('/expenses/new')
+    const trigger = screen.getByLabelText('Date')
+    await user.click(trigger)
+    // Focus starts on the chosen day (today); Left then Enter picks yesterday.
+    expect(screen.getByRole('button', { name: formatLongDate(todayISO()) })).toHaveFocus()
+    await user.keyboard('{ArrowLeft}{Enter}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(trigger).toHaveTextContent(formatDate(addDays(todayISO(), -1)))
+    expect(trigger).toHaveFocus()
+
+    // Escape closes without changing the date.
+    await user.click(trigger)
+    await user.keyboard('{ArrowLeft}{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(trigger).toHaveTextContent(formatDate(addDays(todayISO(), -1)))
+  })
+
+  it('dropdowns work with the keyboard', async () => {
+    const { user } = renderApp('/expenses/new')
+    const paidBy = screen.getByRole('combobox', { name: 'Paid by' })
+    paidBy.focus()
+    await user.keyboard('{ArrowDown}')
+    expect(paidBy).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('option', { name: 'Aarav' })).toHaveAttribute('id', paidBy.getAttribute('aria-activedescendant'))
+    await user.keyboard('{ArrowDown}{ArrowDown}{Enter}')
+    expect(paidBy).toHaveTextContent('Kabir')
+    expect(paidBy).toHaveAttribute('aria-expanded', 'false')
+    // Opening again starts on the chosen option.
+    await user.keyboard('{ArrowDown}')
+    expect(screen.getByRole('option', { name: 'Kabir' })).toHaveAttribute('id', paidBy.getAttribute('aria-activedescendant'))
+    expect(screen.getByRole('option', { name: 'Kabir' })).toHaveAttribute('aria-selected', 'true')
+    await user.keyboard('{Escape}')
+
+    // Typing a letter jumps to the option that starts with it.
+    const category = screen.getByRole('combobox', { name: 'Category' })
+    category.focus()
+    await user.keyboard('s{Enter}')
+    expect(category).toHaveTextContent('Stay')
+
+    // Escape closes without choosing.
+    await user.keyboard('{ArrowDown}{ArrowDown}{Escape}')
+    expect(category).toHaveTextContent('Stay')
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
   })
 
   it('needs at least one member for an equal split', async () => {
@@ -133,7 +203,7 @@ describe('Add expense form', () => {
 
   it('defaults the date to today', () => {
     renderApp('/expenses/new')
-    expect(screen.getByLabelText('Date')).toHaveValue(todayISO())
+    expect(screen.getByLabelText('Date')).toHaveTextContent(formatDate(todayISO()))
   })
 
   it('Cancel goes back to Expenses without saving', async () => {

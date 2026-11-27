@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { Category } from '../types'
 
 /** Inline SVG icons, drawn on a 24px grid. They are decorative, so screen readers skip them. */
 function Svg({ size = 18, children }: { size?: number; children: ReactNode }) {
@@ -96,4 +97,78 @@ export function LogoMark({ size = 28 }: { size?: number }) {
       <circle cx="16" cy="16" r="9" fill="none" stroke="var(--color-primary-text)" strokeWidth="2.2" />
     </svg>
   )
+}
+
+export function CalendarIcon({ size }: { size?: number }) {
+  return (
+    <Svg size={size}>
+      <rect x="3" y="5" width="18" height="16" rx="3" />
+      <path d="M3 10h18M8 3v4M16 3v4" />
+    </Svg>
+  )
+}
+
+export function ChevronDownIcon({ size }: { size?: number }) {
+  return (
+    <Svg size={size}>
+      <path d="m6 9 6 6 6-6" />
+    </Svg>
+  )
+}
+
+export function ChevronLeftIcon({ size }: { size?: number }) {
+  return (
+    <Svg size={size}>
+      <path d="m15 6-6 6 6 6" />
+    </Svg>
+  )
+}
+
+export function ChevronRightIcon({ size }: { size?: number }) {
+  return (
+    <Svg size={size}>
+      <path d="m9 6 6 6-6 6" />
+    </Svg>
+  )
+}
+
+/** One icon per expense category. */
+export function CategoryIcon({ category, size }: { category: Category; size?: number }) {
+  switch (category) {
+    case 'Food':
+      return (
+        <Svg size={size}>
+          <path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2 1-3 4-3 7s1 4 3 4" />
+        </Svg>
+      )
+    case 'Travel':
+      return (
+        <Svg size={size}>
+          <path d="M5 16V9l2-4h10l2 4v7M3 16h18v3H3zM7 19v2M17 19v2M5 11h14" />
+          <circle cx="8" cy="13.5" r="0.5" />
+          <circle cx="16" cy="13.5" r="0.5" />
+        </Svg>
+      )
+    case 'Stay':
+      return (
+        <Svg size={size}>
+          <path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6" />
+          <circle cx="7" cy="11" r="2" />
+        </Svg>
+      )
+    case 'Activities':
+      return (
+        <Svg size={size}>
+          <path d="M2 16c2 0 2-1.5 4-1.5S8 16 10 16s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M2 20c2 0 2-1.5 4-1.5S8 20 10 20s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5" />
+          <circle cx="15" cy="7" r="3" />
+        </Svg>
+      )
+    case 'Other':
+      return (
+        <Svg size={size}>
+          <path d="M3 12V4h8l10 10-8 8L3 12Z" />
+          <circle cx="7.5" cy="8.5" r="1.2" />
+        </Svg>
+      )
+  }
 }
