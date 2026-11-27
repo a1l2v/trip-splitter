@@ -441,6 +441,13 @@ select.input {
   border: 0;
 }
 
+/* The theme switch crossfades the old page into the new one. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 360ms;
+  animation-timing-function: ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

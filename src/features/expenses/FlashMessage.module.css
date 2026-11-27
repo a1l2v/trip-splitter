@@ -7,6 +7,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  overflow: hidden;
   width: max-content;
   max-width: calc(100vw - 32px);
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
@@ -24,6 +25,46 @@
   from {
     opacity: 0;
     transform: translate(-50%, 12px) scale(0.97);
+  }
+}
+
+.leaving {
+  animation: toast-out 200ms ease-in forwards;
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.94);
+  }
+}
+
+/* Time left before the toast closes itself. */
+.countdown {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: currentColor;
+  opacity: 0.35;
+  transform-origin: left;
+  animation-name: countdown;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.paused {
+  animation-play-state: paused;
+}
+
+@keyframes countdown {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
   }
 }
 

@@ -18,7 +18,10 @@ export function Layout() {
       </a>
       <Navbar />
       <main id="main" className={styles.main}>
-        <Outlet />
+        {/* The key replays the entry animation on every page change. */}
+        <div key={pathname} className={styles.page}>
+          <Outlet />
+        </div>
       </main>
     </>
   )

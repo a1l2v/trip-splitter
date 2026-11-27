@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { loadTheme, otherTheme, saveTheme } from '../lib/theme'
 import type { Theme } from '../lib/theme'
+import { canAnimate } from '../lib/motion'
 
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 
@@ -47,8 +49,19 @@ export function useTheme(): { theme: Theme; toggleTheme: () => void } {
 
   function toggleTheme() {
     const next = otherTheme(theme)
-    setPicked(next)
     saveTheme(localStorageOrNull(), next)
+    const root = document.documentElement
+    // Crossfade the whole page between the two themes where the browser can.
+    if (!('startViewTransition' in document) || !canAnimate(root)) {
+      setPicked(next)
+      return
+    }
+    document.startViewTransition(() => {
+      flushSync(() => {
+        setPicked(next)
+      })
+      root.dataset.theme = next
+    })
   }
 
   return { theme, toggleTheme }
