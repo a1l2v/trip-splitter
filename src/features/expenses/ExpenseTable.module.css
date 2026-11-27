@@ -35,6 +35,29 @@
   transition: background-color 150ms ease;
 }
 
+/* Rows open the expense's details. */
+.row {
+  cursor: pointer;
+}
+
+/* The description is the row's keyboard way in; it looks like plain text. */
+.open {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover .open {
+    color: var(--color-primary);
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .table tbody tr:hover {
     background: var(--color-surface-muted);

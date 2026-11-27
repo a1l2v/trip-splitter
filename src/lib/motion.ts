@@ -6,7 +6,7 @@ export const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)'
  * for less motion. Code that waits for an animation to finish checks this
  * first, so it never waits on one that won't run (tests, reduced motion).
  */
-export function canAnimate(element: Element | null): element is Element {
+export function canAnimate(element: Element | null): boolean {
   if (element === null || !('animate' in element)) return false
   return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }

@@ -17,7 +17,7 @@ export function Navbar() {
     <header className={styles.header}>
       <nav className={styles.nav} aria-label="Main">
         <Link to="/" className={styles.brand}>
-          <LogoMark />
+          <LogoMark size={32} />
           <span className={styles.brandName}>Trip Splitter</span>
         </Link>
         <ul ref={linksRef} className={styles.links}>

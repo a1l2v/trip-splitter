@@ -16,6 +16,8 @@ interface ExpenseTableProps {
   /** Member id -> colour, from selectMemberTones. */
   tones: Readonly<Record<string, number>>
   onDelete: (expense: Expense) => void
+  /** Opens the details panel for an expense. */
+  onOpen: (expense: Expense) => void
   /** The expense that was just added; its row glows for a moment. */
   highlightId?: string | null
   /** The expense being deleted; its row slides out, then `onLeft` runs. */
@@ -33,6 +35,7 @@ export function ExpenseTable({
   members,
   tones,
   onDelete,
+  onOpen,
   highlightId = null,
   leavingId = null,
   onLeft,
@@ -54,7 +57,7 @@ export function ExpenseTable({
     if (leavingId === null) return
     const rows = bodyRef.current?.querySelectorAll<HTMLElement>('[data-row-id]') ?? []
     const row = [...rows].find((element) => element.dataset.rowId === leavingId) ?? null
-    if (!canAnimate(row)) {
+    if (row === null || !canAnimate(row)) {
       leftRef.current?.()
       return
     }
@@ -93,12 +96,31 @@ export function ExpenseTable({
         </thead>
         <tbody ref={bodyRef}>
           {expenses.map((expense) => (
-            <tr key={expense.id} data-row-id={expense.id} className={cx(expense.id === highlightId && styles.added)}>
+            <tr
+              key={expense.id}
+              data-row-id={expense.id}
+              className={cx(styles.row, expense.id === highlightId && styles.added)}
+              onClick={(event) => {
+                // The whole row opens the details for a mouse or touch; the
+                // description button does the same for the keyboard.
+                if (event.target instanceof Element && event.target.closest('button') !== null) return
+                onOpen(expense)
+              }}
+            >
               <td data-label="Date" className={styles.date}>
                 <time dateTime={expense.date}>{formatDate(expense.date)}</time>
               </td>
               <td data-label="Description" className={styles.description}>
-                {expense.description}
+                <button
+                  type="button"
+                  className={styles.open}
+                  aria-label={`${expense.description}, show details`}
+                  onClick={() => {
+                    onOpen(expense)
+                  }}
+                >
+                  {expense.description}
+                </button>
               </td>
               <td data-label="Category" className={styles.category}>
                 <span className="badge" data-category={expense.category}>

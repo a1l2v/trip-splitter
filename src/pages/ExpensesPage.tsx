@@ -7,6 +7,7 @@ import { CategoryIcon, FilterIcon, GridIcon, PlusIcon, ReceiptIcon } from '../co
 import { Select } from '../components/Select'
 import type { SelectOption } from '../components/Select'
 import { BalanceList } from '../features/expenses/BalanceList'
+import { ExpenseDetails } from '../features/expenses/ExpenseDetails'
 import { ExpenseTable } from '../features/expenses/ExpenseTable'
 import { FlashMessage } from '../features/expenses/FlashMessage'
 import type { FlashTone } from '../features/expenses/FlashMessage'
@@ -44,6 +45,9 @@ export function ExpensesPage() {
   // UI-only state lives in the component, not in Redux.
   const [category, setCategory] = useState<CategoryFilter>('All')
   const [pendingDelete, setPendingDelete] = useState<Expense | null>(null)
+  // By id, so the panel always shows the stored expense and closes if it goes.
+  const [viewingId, setViewingId] = useState<string | null>(null)
+  const viewing = expenses.find((expense) => expense.id === viewingId) ?? null
 
   const location = useLocation()
   const navigate = useNavigate()
@@ -249,12 +253,28 @@ export function ExpensesPage() {
             members={members}
             tones={tones}
             onDelete={setPendingDelete}
+            onOpen={(expense) => {
+              setViewingId(expense.id)
+            }}
             highlightId={addedId}
             leavingId={leavingId}
             onLeft={finishDelete}
           />
         )}
       </section>
+
+      <ExpenseDetails
+        expense={viewing}
+        members={members}
+        tones={tones}
+        onClose={() => {
+          setViewingId(null)
+        }}
+        onDelete={(expense) => {
+          setViewingId(null)
+          setPendingDelete(expense)
+        }}
+      />
 
       <ConfirmDialog
         open={pendingDelete !== null}

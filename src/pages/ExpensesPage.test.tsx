@@ -110,6 +110,67 @@ describe('Expenses page', () => {
   })
 })
 
+describe('Expense details', () => {
+  function shareFor(details: HTMLElement, name: string) {
+    const row = within(details)
+      .getAllByRole('listitem')
+      .find((item) => within(item).queryByText(name) !== null)
+    if (row === undefined) throw new Error(`No share row for ${name}`)
+    return row
+  }
+
+  it('opens from the description and shows who paid and every share', async () => {
+    const { user } = renderApp('/')
+    await user.click(screen.getByRole('button', { name: 'Scooter rental, show details' }))
+
+    const details = screen.getByRole('dialog', { name: 'Scooter rental' })
+    expect(details).toHaveTextContent('13 March 2026')
+    expect(details).toHaveTextContent('₹2,000.00')
+    expect(details).toHaveTextContent('Paid by RRohan')
+    expect(details).toHaveTextContent('Rohan gets back ₹1,000.00 from the others.')
+    expect(details).toHaveTextContent('Percentages, 3 people')
+    expect(shareFor(details, 'Rohan')).toHaveTextContent('₹1,000.0050%')
+    expect(shareFor(details, 'Aarav')).toHaveTextContent('Owes Rohan₹500.0025%')
+    expect(shareFor(details, 'Diya')).toHaveTextContent('Owes Rohan₹500.0025%')
+    expect(within(details).getAllByRole('listitem')).toHaveLength(3)
+
+    await user.click(within(details).getByRole('button', { name: 'Done' }))
+    expect(screen.queryByRole('dialog', { name: 'Scooter rental' })).not.toBeInTheDocument()
+  })
+
+  it('opens when the row is clicked, and explains equal parts', async () => {
+    const { user } = renderApp('/')
+    const row = screen.getByRole('cell', { name: '₹24,000.00' }).closest('tr')
+    if (row === null) throw new Error('row not found')
+    await user.click(within(row).getByText('Stay'))
+
+    const details = screen.getByRole('dialog', { name: 'Villa booking' })
+    expect(shareFor(details, 'Meera')).toHaveTextContent('Owes Aarav₹4,800.001 of 5 equal parts')
+    expect(details).toHaveTextContent('Aarav gets back ₹19,200.00 from the others.')
+  })
+
+  it('closes when you click outside the panel', async () => {
+    const { user } = renderApp('/')
+    await user.click(screen.getByRole('button', { name: 'Groceries, show details' }))
+    // The backdrop belongs to the <dialog> element itself; its content sits inside.
+    await user.click(screen.getByRole('dialog', { name: 'Groceries' }))
+    expect(screen.queryByRole('dialog', { name: 'Groceries' })).not.toBeInTheDocument()
+  })
+
+  it('can delete the expense, after the usual confirmation', async () => {
+    const { user, store } = renderApp('/')
+    await user.click(screen.getByRole('button', { name: 'Villa booking, show details' }))
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Villa booking' })).getByRole('button', { name: 'Delete' }),
+    )
+
+    const confirm = screen.getByRole('dialog', { name: 'Delete this expense?' })
+    await user.click(within(confirm).getByRole('button', { name: 'Delete' }))
+    expect(store.getState().trip.expenses).toHaveLength(5)
+    expect(screen.queryByRole('dialog', { name: 'Villa booking' })).not.toBeInTheDocument()
+  })
+})
+
 describe('Navigation', () => {
   it('marks the current page in the navbar', async () => {
     const { user } = renderApp('/')
