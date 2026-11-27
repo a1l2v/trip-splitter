@@ -25,7 +25,8 @@
   white-space: pre;
   text-align: center;
   transform: translateY(calc(var(--n) * var(--row) * -1));
-  transition: transform 750ms cubic-bezier(0.16, 1, 0.3, 1);
+  /* Fast at the start, then a long, gentle slow-down into the final digit. */
+  transition: transform 1600ms cubic-bezier(0.19, 1, 0.22, 1);
 }
 
 .symbol::before {
