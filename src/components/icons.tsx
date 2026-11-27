@@ -133,6 +133,15 @@ export function ChevronRightIcon({ size }: { size?: number }) {
   )
 }
 
+export function ArrowRightIcon({ size }: { size?: number }) {
+  return (
+    <Svg size={size}>
+      <path d="M5 12h14" />
+      <path d="m13 6 6 6-6 6" />
+    </Svg>
+  )
+}
+
 /** One icon per expense category. */
 export function CategoryIcon({ category, size }: { category: Category; size?: number }) {
   switch (category) {

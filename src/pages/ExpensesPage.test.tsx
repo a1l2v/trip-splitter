@@ -10,11 +10,18 @@ function balanceFor(name: string) {
   return card
 }
 
+/** Expense rows only: the header row and the day headings have no plain cells. */
+function expenseRows() {
+  return screen.getAllByRole('row').filter((row) => within(row).queryAllByRole('cell').length > 0)
+}
+
 function descriptionsInTable() {
-  return screen
-    .getAllByRole('row')
-    .slice(1) // header row
-    .map((row) => within(row).getAllByRole('cell')[1]?.textContent)
+  return expenseRows().map((row) => within(row).getAllByRole('cell')[0]?.textContent)
+}
+
+/** The day headings, in order, as they read. */
+function dayHeadings() {
+  return screen.getAllByRole('columnheader').filter((header) => header.getAttribute('scope') === 'colgroup')
 }
 
 describe('Expenses page', () => {
@@ -27,15 +34,40 @@ describe('Expenses page', () => {
     expect(balanceFor('Rohan')).toHaveTextContent('owes ₹7,300.00')
   })
 
+  it('suggests the fewest payments to settle up', () => {
+    renderApp('/')
+    const settle = screen.getByRole('region', { name: 'Settle up' })
+    expect(
+      within(settle)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual([
+      'MMeerapaysAAarav₹8,112.50',
+      'RRohanpaysAAarav₹7,300.00',
+      'DDiyapaysAAarav₹3,141.70',
+      'DDiyapaysKKabir₹554.08',
+    ])
+  })
+
   it('shows "settled up" for someone with a zero balance', () => {
     renderApp('/', { members: sampleData.members, expenses: [] })
     expect(balanceFor('Aarav')).toHaveTextContent('settled up')
   })
 
-  it('lists expenses newest date first with all the columns', () => {
+  it('lists expenses newest date first, grouped by day, with all the columns', () => {
     renderApp('/')
-    const headers = screen.getAllByRole('columnheader').map((header) => header.textContent)
-    expect(headers).toEqual(['Date', 'Description', 'Category', 'Paid by', 'Amount', 'Split', 'Actions'])
+    const headers = screen
+      .getAllByRole('columnheader')
+      .filter((header) => header.getAttribute('scope') === 'col')
+      .map((header) => header.textContent)
+    expect(headers).toEqual(['Description', 'Category', 'Paid by', 'Amount', 'Split', 'Actions'])
+    // One heading per day, with that day's total.
+    expect(dayHeadings().map((heading) => heading.textContent)).toEqual([
+      'Sun, 15 Mar 2026, total ₹1,499.99',
+      'Sat, 14 Mar 2026, total ₹1,000.00',
+      'Fri, 13 Mar 2026, total ₹12,500.00',
+      'Thu, 12 Mar 2026, total ₹27,250.00',
+    ])
     expect(descriptionsInTable()).toEqual([
       'Airport cab',
       'Groceries',
@@ -47,7 +79,6 @@ describe('Expenses page', () => {
 
     const villa = screen.getByRole('cell', { name: 'Villa booking' }).closest('tr')
     if (villa === null) throw new Error('row not found')
-    expect(villa).toHaveTextContent('12 Mar 2026')
     expect(villa).toHaveTextContent('Stay')
     expect(villa).toHaveTextContent('Aarav')
     expect(villa).toHaveTextContent('₹24,000.00')

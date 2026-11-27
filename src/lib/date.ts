@@ -32,6 +32,14 @@ export function formatDate(value: string): string {
   return `${String(Number(day))} ${monthName} ${year}`
 }
 
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+
+/** "2026-03-14" -> "Sat, 14 Mar 2026", for the day headings in the expense list. */
+export function formatDayHeading(value: string): string {
+  if (!isValidISODate(value)) return value
+  return `${WEEKDAYS[weekdayIndex(value)] ?? ''}, ${formatDate(value)}`
+}
+
 /**
  * "12 – 15 Mar 2026", "28 Feb – 3 Mar 2026" or "30 Dec 2025 – 2 Jan 2026":
  * the shared month and year are only written once.

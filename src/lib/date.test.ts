@@ -5,6 +5,7 @@ import {
   compareMonths,
   formatDate,
   formatDateRange,
+  formatDayHeading,
   formatLongDate,
   formatMonth,
   isValidISODate,
@@ -57,5 +58,12 @@ describe('formatDateRange', () => {
 
   it('shows one date when the range is a single day', () => {
     expect(formatDateRange('2026-03-12', '2026-03-12')).toBe('12 Mar 2026')
+  })
+})
+
+describe('formatDayHeading', () => {
+  it('starts with the weekday', () => {
+    expect(formatDayHeading('2026-03-14')).toBe('Sat, 14 Mar 2026')
+    expect(formatDayHeading('2026-03-16')).toBe('Mon, 16 Mar 2026')
   })
 })

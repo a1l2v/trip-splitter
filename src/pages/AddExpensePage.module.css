@@ -13,3 +13,14 @@
 .intro {
   color: var(--color-text-muted);
 }
+
+/* Wide screens: room for the live preview beside the form. */
+@media (min-width: 980px) {
+  .page {
+    max-width: none;
+  }
+
+  .header {
+    max-width: 680px;
+  }
+}

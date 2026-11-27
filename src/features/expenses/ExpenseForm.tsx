@@ -13,10 +13,13 @@ import type { Category, ExpenseDraft, Member } from '../../types'
 import { Field } from './Field'
 import { fieldAria } from './fieldAria'
 import { SplitFields } from './SplitFields'
+import { SplitPreview } from './SplitPreview'
 import styles from './ExpenseForm.module.css'
 
 interface ExpenseFormProps {
   members: readonly Member[]
+  /** Member id -> colour, for the live preview. */
+  tones?: Readonly<Record<string, number>>
   /** YYYY-MM-DD; the default date and the latest allowed date. */
   today: string
   onSave: (expense: ExpenseDraft) => void
@@ -35,7 +38,7 @@ const CATEGORY_OPTIONS: SelectOption<Category>[] = CATEGORIES.map((category) => 
 
 function countErrors(errors: ExpenseFormErrors): number {
   const { shares, ...fields } = errors
-  return Object.keys(fields).length +(shares === undefined ? 0 : Object.keys(shares).length)
+  return Object.keys(fields).length + (shares === undefined ? 0 : Object.keys(shares).length)
 }
 
 /**
@@ -43,7 +46,7 @@ function countErrors(errors: ExpenseFormErrors): number {
  * they are recalculated from `values` on every render once the user has
  * pressed Save, so they always match what is on screen.
  */
-export function ExpenseForm({ members, today, onSave, onCancel }: ExpenseFormProps) {
+export function ExpenseForm({ members, tones = {}, today, onSave, onCancel }: ExpenseFormProps) {
   const [values, setValues] = useState<ExpenseFormValues>(() => emptyFormValues(members, today))
   const [submitCount, setSubmitCount] = useState(0)
   const formRef = useRef<HTMLFormElement>(null)
@@ -105,122 +108,125 @@ export function ExpenseForm({ members, today, onSave, onCancel }: ExpenseFormPro
   }))
 
   return (
-    <form ref={formRef} className={styles.form} onSubmit={handleSubmit} noValidate>
-      {errorCount > 0 && (
-        <p className={styles.errorSummary}>
-          <AlertIcon size={18} />
-          {errorCount === 1
-            ? 'Fix the highlighted field to save this expense.'
-            : `Fix the ${errorCount} highlighted fields to save this expense.`}
-        </p>
-      )}
+    <div className={styles.layout}>
+      <form ref={formRef} className={styles.form} onSubmit={handleSubmit} noValidate>
+        {errorCount > 0 && (
+          <p className={styles.errorSummary}>
+            <AlertIcon size={18} />
+            {errorCount === 1
+              ? 'Fix the highlighted field to save this expense.'
+              : `Fix the ${errorCount} highlighted fields to save this expense.`}
+          </p>
+        )}
 
-      <div className={styles.section}>
-        <h2 className={styles.sectionTitle}>Details</h2>
+        <div className={styles.section}>
+          <h2 className={styles.sectionTitle}>Details</h2>
 
-        <Field
-          id="description"
-          label="Description"
-          error={errors.description}
-          hint={`${descriptionLength}/${DESCRIPTION_MAX_LENGTH} characters`}
-        >
-          <input
+          <Field
             id="description"
-            type="text"
-            className="input"
-            autoComplete="off"
-            placeholder="Beach shack dinner"
-            value={values.description}
-            onChange={(event) => {
-              update('description', event.target.value)
-            }}
-            {...fieldAria('description', errors.description, true)}
-          />
-        </Field>
+            label="Description"
+            error={errors.description}
+            hint={`${descriptionLength}/${DESCRIPTION_MAX_LENGTH} characters`}
+          >
+            <input
+              id="description"
+              type="text"
+              className="input"
+              autoComplete="off"
+              placeholder="Beach shack dinner"
+              value={values.description}
+              onChange={(event) => {
+                update('description', event.target.value)
+              }}
+              {...fieldAria('description', errors.description, true)}
+            />
+          </Field>
 
-        <div className={styles.row}>
-          <Field id="amount" label="Amount (₹)" error={errors.amount}>
-            <div className={styles.affixInput}>
-              <span aria-hidden="true">₹</span>
-              <input
-                id="amount"
-                type="text"
-                inputMode="decimal"
-                autoComplete="off"
-                placeholder="0.00"
-                value={values.amount}
-                onChange={(event) => {
-                  update('amount', event.target.value)
+          <div className={styles.row}>
+            <Field id="amount" label="Amount (₹)" error={errors.amount}>
+              <div className={styles.affixInput}>
+                <span aria-hidden="true">₹</span>
+                <input
+                  id="amount"
+                  type="text"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  placeholder="0.00"
+                  value={values.amount}
+                  onChange={(event) => {
+                    update('amount', event.target.value)
+                  }}
+                  {...fieldAria('amount', errors.amount)}
+                />
+              </div>
+            </Field>
+
+            <Field id="paidBy" label="Paid by" error={errors.paidBy}>
+              <Select
+                id="paidBy"
+                value={values.paidBy}
+                options={payerOptions}
+                placeholder="Choose who paid"
+                onChange={(memberId) => {
+                  update('paidBy', memberId)
                 }}
-                {...fieldAria('amount', errors.amount)}
+                {...fieldAria('paidBy', errors.paidBy)}
               />
-            </div>
-          </Field>
+            </Field>
+          </div>
 
-          <Field id="paidBy" label="Paid by" error={errors.paidBy}>
-            <Select
-              id="paidBy"
-              value={values.paidBy}
-              options={payerOptions}
-              placeholder="Choose who paid"
-              onChange={(memberId) => {
-                update('paidBy', memberId)
-              }}
-              {...fieldAria('paidBy', errors.paidBy)}
-            />
-          </Field>
+          <div className={styles.row}>
+            <Field id="date" label="Date" error={errors.date}>
+              <DatePicker
+                id="date"
+                value={values.date}
+                max={today}
+                onChange={(date) => {
+                  update('date', date)
+                }}
+                {...fieldAria('date', errors.date)}
+              />
+            </Field>
+
+            <Field id="category" label="Category" error={errors.category}>
+              <Select
+                id="category"
+                value={values.category}
+                options={CATEGORY_OPTIONS}
+                placeholder="Choose a category"
+                onChange={(category) => {
+                  update('category', category)
+                }}
+                {...fieldAria('category', errors.category)}
+              />
+            </Field>
+          </div>
         </div>
 
-        <div className={styles.row}>
-          <Field id="date" label="Date" error={errors.date}>
-            <DatePicker
-              id="date"
-              value={values.date}
-              max={today}
-              onChange={(date) => {
-                update('date', date)
-              }}
-              {...fieldAria('date', errors.date)}
-            />
-          </Field>
+        <SplitFields
+          members={members}
+          values={values}
+          errors={errors}
+          onSplitTypeChange={(type) => {
+            update('splitType', type)
+          }}
+          onEqualMembersChange={(memberIds) => {
+            update('equalMemberIds', memberIds)
+          }}
+          onShareChange={updateShare}
+        />
 
-          <Field id="category" label="Category" error={errors.category}>
-            <Select
-              id="category"
-              value={values.category}
-              options={CATEGORY_OPTIONS}
-              placeholder="Choose a category"
-              onChange={(category) => {
-                update('category', category)
-              }}
-              {...fieldAria('category', errors.category)}
-            />
-          </Field>
+        <div className={styles.actions}>
+          <button type="button" className="btn btn-secondary" onClick={onCancel}>
+            Cancel
+          </button>
+          <button type="submit" className="btn btn-primary">
+            <CheckIcon size={16} />
+            Save
+          </button>
         </div>
-      </div>
-
-      <SplitFields
-        members={members}
-        values={values}
-        errors={errors}
-        onSplitTypeChange={(type) => {
-          update('splitType', type)
-        }}
-        onEqualMembersChange={(memberIds) => {
-          update('equalMemberIds', memberIds)
-        }}
-        onShareChange={updateShare}
-      />
-
-      <div className={styles.actions}>
-        <button type="button" className="btn btn-secondary" onClick={onCancel}>
-          Cancel
-        </button>
-        <button type="submit" className="btn btn-primary">
-          <CheckIcon size={16} />
-          Save
-        </button>
-      </div>
-    </form>
+      </form>
+      <SplitPreview values={values} members={members} tones={tones} />
+    </div>
   )
 }

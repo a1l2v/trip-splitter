@@ -4,12 +4,13 @@ import { ExpenseForm } from '../features/expenses/ExpenseForm'
 import type { FlashState } from '../features/expenses/flash'
 import { todayISO } from '../lib/date'
 import { useAppDispatch, useAppSelector } from '../store/hooks'
-import { selectMembers } from '../store/selectors'
+import { selectMemberTones, selectMembers } from '../store/selectors'
 import { expenseAdded } from '../store/tripSlice'
 import styles from './AddExpensePage.module.css'
 
 export function AddExpensePage() {
   const members = useAppSelector(selectMembers)
+  const tones = useAppSelector(selectMemberTones)
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   // Read the date once, so "today" doesn't change while the form is open.
@@ -24,6 +25,7 @@ export function AddExpensePage() {
       </header>
       <ExpenseForm
         members={members}
+        tones={tones}
         today={today}
         onSave={(expense) => {
           const { payload } = dispatch(expenseAdded(expense))

@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 import { TrashIcon } from '../../components/icons'
 import { AvatarStack, MemberAvatar } from '../../components/MemberAvatar'
 import { cx } from '../../lib/classNames'
-import { formatDate } from '../../lib/date'
+import { formatDayHeading } from '../../lib/date'
 import { formatPaise } from '../../lib/money'
 import { EASE_OUT, canAnimate } from '../../lib/motion'
 import { SPLIT_TYPE_LABELS, describeSplit, splitMemberIds } from '../../lib/split'
@@ -81,7 +81,6 @@ export function ExpenseTable({
       <table className={styles.table}>
         <thead>
           <tr>
-            <th scope="col">Date</th>
             <th scope="col">Description</th>
             <th scope="col">Category</th>
             <th scope="col">Paid by</th>
@@ -95,74 +94,98 @@ export function ExpenseTable({
           </tr>
         </thead>
         <tbody ref={bodyRef}>
-          {expenses.map((expense) => (
-            <tr
-              key={expense.id}
-              data-row-id={expense.id}
-              className={cx(styles.row, expense.id === highlightId && styles.added)}
-              onClick={(event) => {
-                // The whole row opens the details for a mouse or touch; the
-                // description button does the same for the keyboard.
-                if (event.target instanceof Element && event.target.closest('button') !== null) return
-                onOpen(expense)
-              }}
-            >
-              <td data-label="Date" className={styles.date}>
-                <time dateTime={expense.date}>{formatDate(expense.date)}</time>
-              </td>
-              <td data-label="Description" className={styles.description}>
-                <button
-                  type="button"
-                  className={styles.open}
-                  aria-label={`${expense.description}, show details`}
-                  onClick={() => {
+          {groupByDay(expenses).map(({ date, items }) => (
+            <Fragment key={date}>
+              {/* A heading row for each day; it moves with the rows when the list changes. */}
+              <tr data-row-id={`day-${date}`} className={styles.dayRow}>
+                <th scope="colgroup" colSpan={6}>
+                  <span className={styles.day}>
+                    <time dateTime={date}>{formatDayHeading(date)}</time>
+                    <span className={styles.dayTotal}>
+                      <span className="visually-hidden">, total </span>
+                      {formatPaise(items.reduce((sum, expense) => sum + expense.amount, 0))}
+                    </span>
+                  </span>
+                </th>
+              </tr>
+              {items.map((expense) => (
+                <tr
+                  key={expense.id}
+                  data-row-id={expense.id}
+                  className={cx(styles.row, expense.id === highlightId && styles.added)}
+                  onClick={(event) => {
+                    // The whole row opens the details for a mouse or touch; the
+                    // description button does the same for the keyboard.
+                    if (event.target instanceof Element && event.target.closest('button') !== null) return
                     onOpen(expense)
                   }}
                 >
-                  {expense.description}
-                </button>
-              </td>
-              <td data-label="Category" className={styles.category}>
-                <span className="badge" data-category={expense.category}>
-                  {expense.category}
-                </span>
-              </td>
-              <td data-label="Paid by" className={styles.paidBy}>
-                <PaidBy member={byId.get(expense.paidBy)} tone={tones[expense.paidBy] ?? 0} />
-              </td>
-              <td data-label="Amount" className={cx(styles.numeric, styles.amount)}>
-                {formatPaise(expense.amount)}
-              </td>
-              <td data-label="Split" className={styles.split}>
-                {/* Faces for the eye; the full "Equally, 5 people" for screen readers. */}
-                <span className="visually-hidden">{describeSplit(expense.split)}</span>
-                <span className={styles.splitShown} aria-hidden="true">
-                  <AvatarStack
-                    members={splitMemberIds(expense.split).flatMap((id) => byId.get(id) ?? [])}
-                    tones={tones}
-                  />
-                  <span className={styles.splitType}>{SPLIT_TYPE_LABELS[expense.split.type]}</span>
-                </span>
-              </td>
-              <td className={styles.actions}>
-                <button
-                  type="button"
-                  className="icon-btn icon-btn-danger"
-                  aria-label={`Delete ${expense.description}`}
-                  title="Delete"
-                  onClick={() => {
-                    onDelete(expense)
-                  }}
-                >
-                  <TrashIcon size={18} />
-                </button>
-              </td>
-            </tr>
+                  <td data-label="Description" className={styles.description}>
+                    <button
+                      type="button"
+                      className={styles.open}
+                      aria-label={`${expense.description}, show details`}
+                      onClick={() => {
+                        onOpen(expense)
+                      }}
+                    >
+                      {expense.description}
+                    </button>
+                  </td>
+                  <td data-label="Category" className={styles.category}>
+                    <span className="badge" data-category={expense.category}>
+                      {expense.category}
+                    </span>
+                  </td>
+                  <td data-label="Paid by" className={styles.paidBy}>
+                    <PaidBy member={byId.get(expense.paidBy)} tone={tones[expense.paidBy] ?? 0} />
+                  </td>
+                  <td data-label="Amount" className={cx(styles.numeric, styles.amount)}>
+                    {formatPaise(expense.amount)}
+                  </td>
+                  <td data-label="Split" className={styles.split}>
+                    {/* Faces for the eye; the full "Equally, 5 people" for screen readers. */}
+                    <span className="visually-hidden">{describeSplit(expense.split)}</span>
+                    <span className={styles.splitShown} aria-hidden="true">
+                      <AvatarStack
+                        members={splitMemberIds(expense.split).flatMap((id) => byId.get(id) ?? [])}
+                        tones={tones}
+                      />
+                      <span className={styles.splitType}>{SPLIT_TYPE_LABELS[expense.split.type]}</span>
+                    </span>
+                  </td>
+                  <td className={styles.actions}>
+                    <button
+                      type="button"
+                      className="icon-btn icon-btn-danger"
+                      aria-label={`Delete ${expense.description}`}
+                      title="Delete"
+                      onClick={() => {
+                        onDelete(expense)
+                      }}
+                    >
+                      <TrashIcon size={18} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </Fragment>
           ))}
         </tbody>
       </table>
     </div>
   )
+}
+
+/** Expenses are already newest first; this cuts them into one group per date. */
+function groupByDay(expenses: readonly Expense[]): { date: string; items: Expense[] }[] {
+  const groups: { date: string; items: Expense[] }[] = []
+  for (const expense of expenses) {
+    const last = groups.at(-1)
+    if (last?.date === expense.date) last.items.push(expense)
+    else groups.push({ date: expense.date, items: [expense] })
+  }
+  return groups
 }
 
 function PaidBy({ member, tone }: { member: Member | undefined; tone: number }) {

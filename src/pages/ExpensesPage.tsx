@@ -10,6 +10,7 @@ import { BalanceList } from '../features/expenses/BalanceList'
 import { ExpenseDetails } from '../features/expenses/ExpenseDetails'
 import { ExpenseTable } from '../features/expenses/ExpenseTable'
 import { FlashMessage } from '../features/expenses/FlashMessage'
+import { SettleUp } from '../features/expenses/SettleUp'
 import type { FlashTone } from '../features/expenses/FlashMessage'
 import { readAddedId, readFlash } from '../features/expenses/flash'
 import { cx } from '../lib/classNames'
@@ -183,6 +184,16 @@ export function ExpensesPage() {
         </div>
         <BalanceList balances={balances} tones={tones} />
       </section>
+
+      {expenses.length > 0 && (
+        <section aria-labelledby="settle-heading" className={styles.section}>
+          <div className={styles.sectionHeader}>
+            <h2 id="settle-heading">Settle up</h2>
+            <p className={styles.sectionNote}>The fewest payments that leave everyone square.</p>
+          </div>
+          <SettleUp balances={balances} tones={tones} />
+        </section>
+      )}
 
       <section aria-labelledby="expenses-heading" className={styles.section}>
         <div className={styles.listHeader}>

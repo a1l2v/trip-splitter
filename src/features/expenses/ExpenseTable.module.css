@@ -35,6 +35,40 @@
   transition: background-color 150ms ease;
 }
 
+/* A small heading above each day's expenses, with that day's total. */
+.table tbody tr.dayRow th {
+  padding-top: 10px;
+  padding-bottom: 8px;
+  background: var(--color-surface-muted);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .table tbody tr.dayRow:hover {
+    background: none;
+  }
+}
+
+.day {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.day time {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.dayTotal {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Rows open the expense's details. */
 .row {
   cursor: pointer;
@@ -74,12 +108,6 @@
   white-space: nowrap;
 }
 
-.date {
-  color: var(--color-text-muted);
-  font-size: 0.875rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 
 .description {
   font-weight: 700;
@@ -169,7 +197,7 @@
    * Three lines per card, built with flex `order`. The two pseudo-elements are
    * full-width line breaks:
    *   description ........ amount
-   *   date · Paid by name
+   *   Paid by name
    *   [category] split ... delete
    */
   .table tr {
@@ -219,10 +247,6 @@
     font-size: 1rem;
   }
 
-  .date {
-    order: 4;
-    font-size: 0.8125rem;
-  }
 
   .paidBy {
     order: 5;
@@ -235,7 +259,27 @@
   }
 
   .paidBy::before {
-    content: '· Paid by ';
+    content: 'Paid by ';
+  }
+
+  /* Day headings stay plain text between the cards. */
+  .table tr.dayRow {
+    display: block;
+    padding: var(--space-3) 2px 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+
+  .table tr.dayRow::before,
+  .table tr.dayRow::after {
+    content: none;
+  }
+
+  .table tbody tr.dayRow th {
+    display: block;
+    padding: 0;
+    background: none;
   }
 
   /* Cards have room to put the faces and the split type side by side. */
