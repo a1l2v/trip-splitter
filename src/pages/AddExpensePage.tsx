@@ -1,0 +1,36 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import { ExpenseForm } from '../features/expenses/ExpenseForm'
+import type { FlashState } from '../features/expenses/flash'
+import { todayISO } from '../lib/date'
+import { useAppDispatch, useAppSelector } from '../store/hooks'
+import { selectMembers } from '../store/selectors'
+import { expenseAdded } from '../store/tripSlice'
+import styles from './AddExpensePage.module.css'
+
+export function AddExpensePage() {
+  const members = useAppSelector(selectMembers)
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+  // Read the date once, so "today" doesn't change while the form is open.
+  const [today] = useState(() => todayISO())
+
+  return (
+    <div className={styles.page}>
+      <title>Add expense · Trip Splitter</title>
+      <h1>Add expense</h1>
+      <ExpenseForm
+        members={members}
+        today={today}
+        onSave={(expense) => {
+          dispatch(expenseAdded(expense))
+          const state: FlashState = { flash: `“${expense.description}” was added.` }
+          void navigate('/', { state })
+        }}
+        onCancel={() => {
+          void navigate('/')
+        }}
+      />
+    </div>
+  )
+}

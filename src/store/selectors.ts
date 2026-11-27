@@ -1,0 +1,21 @@
+import { createSelector } from '@reduxjs/toolkit'
+import { computeBalances } from '../lib/balances'
+import type { RootState } from './store'
+
+export const selectMembers = (state: RootState) => state.trip.members
+export const selectExpenses = (state: RootState) => state.trip.expenses
+
+/** Newest date first. Expenses on the same date: the one added last comes first. */
+export const selectExpensesNewestFirst = createSelector([selectExpenses], (expenses) =>
+  expenses
+    .map((expense, index) => ({ expense, index }))
+    .sort((a, b) => b.expense.date.localeCompare(a.expense.date) || b.index - a.index)
+    .map(({ expense }) => expense),
+)
+
+export const selectBalances = createSelector([selectMembers, selectExpenses], computeBalances)
+
+/** Member id -> name, for showing "Paid by". */
+export const selectMemberNames = createSelector([selectMembers], (members) =>
+  Object.fromEntries(members.map((member) => [member.id, member.name])),
+)

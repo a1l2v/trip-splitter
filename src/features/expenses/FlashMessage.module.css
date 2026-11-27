@@ -1,0 +1,28 @@
+.flash {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  border: 1px solid #b7dfc3;
+  font-weight: 600;
+}
+
+.dismiss {
+  min-width: 36px;
+  min-height: 36px;
+  border: none;
+  background: none;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: inherit;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.dismiss:hover {
+  background: rgb(0 0 0 / 0.06);
+}
