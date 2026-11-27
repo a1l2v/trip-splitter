@@ -8,7 +8,7 @@ afterEach(() => {
   delete document.documentElement.dataset.theme
 })
 
-// jsdom has no matchMedia. Report a light system theme that never changes.
+// jsdom has no matchMedia. Report that no media query matches (so no reduced motion), never changing.
 window.matchMedia = (query: string): MediaQueryList => ({
   matches: false,
   media: query,

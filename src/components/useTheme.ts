@@ -4,7 +4,8 @@ import { loadTheme, otherTheme, saveTheme } from '../lib/theme'
 import type { Theme } from '../lib/theme'
 import { canAnimate } from '../lib/motion'
 
-const DARK_QUERY = '(prefers-color-scheme: dark)'
+/** The theme until the user picks one. */
+const DEFAULT_THEME: Theme = 'dark'
 
 /** Matches --color-bg in src/index.css. */
 const THEME_COLOR: Record<Theme, string> = { light: '#f5f4f1', dark: '#131211' }
@@ -17,29 +18,9 @@ function localStorageOrNull(): Storage | null {
   }
 }
 
-function systemTheme(): Theme {
-  return window.matchMedia(DARK_QUERY).matches ? 'dark' : 'light'
-}
-
-/**
- * The current theme and a function to flip it. Until the user picks one,
- * the theme follows the system setting, including live changes to it.
- */
+/** The current theme and a function to flip it. Dark until the user picks light. */
 export function useTheme(): { theme: Theme; toggleTheme: () => void } {
-  const [picked, setPicked] = useState<Theme | null>(() => loadTheme(localStorageOrNull()))
-  const [system, setSystem] = useState<Theme>(systemTheme)
-  const theme = picked ?? system
-
-  useEffect(() => {
-    const query = window.matchMedia(DARK_QUERY)
-    function handleChange(event: MediaQueryListEvent) {
-      setSystem(event.matches ? 'dark' : 'light')
-    }
-    query.addEventListener('change', handleChange)
-    return () => {
-      query.removeEventListener('change', handleChange)
-    }
-  }, [])
+  const [theme, setTheme] = useState<Theme>(() => loadTheme(localStorageOrNull()) ?? DEFAULT_THEME)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -53,12 +34,12 @@ export function useTheme(): { theme: Theme; toggleTheme: () => void } {
     const root = document.documentElement
     // Crossfade the whole page between the two themes where the browser can.
     if (!('startViewTransition' in document) || !canAnimate(root)) {
-      setPicked(next)
+      setTheme(next)
       return
     }
     document.startViewTransition(() => {
       flushSync(() => {
-        setPicked(next)
+        setTheme(next)
       })
       root.dataset.theme = next
     })
