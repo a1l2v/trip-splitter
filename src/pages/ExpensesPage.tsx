@@ -9,7 +9,7 @@ import { BalanceList } from '../features/expenses/BalanceList'
 import { ExpenseTable } from '../features/expenses/ExpenseTable'
 import { FlashMessage } from '../features/expenses/FlashMessage'
 import type { FlashTone } from '../features/expenses/FlashMessage'
-import { readFlash } from '../features/expenses/flash'
+import { readAddedId, readFlash } from '../features/expenses/flash'
 import { formatPaise } from '../lib/money'
 import { useAppDispatch, useAppSelector } from '../store/hooks'
 import { selectBalances, selectExpensesNewestFirst, selectMemberNames, selectMembers } from '../store/selectors'
@@ -48,6 +48,9 @@ export function ExpensesPage() {
     const message = readFlash(location.state)
     return message === null ? null : { message, tone: 'success', id: 0 }
   })
+  // Read once: the history entry is cleared below, but the row should still glow.
+  const [addedId] = useState(() => readAddedId(location.state))
+  const [leavingId, setLeavingId] = useState<string | null>(null)
   const listHeadingRef = useRef<HTMLHeadingElement>(null)
   const focusListAfterDelete = useRef(false)
 
@@ -94,16 +97,25 @@ export function ExpensesPage() {
   const shown = category === 'All' ? expenses : expenses.filter((expense) => expense.category === category)
   const shownTotal = shown.reduce((sum, expense) => sum + expense.amount, 0)
 
+  // Close the dialog and start the row's exit; the delete happens in `finishDelete`
+  // once the row has slid out (straight away when there is no animation).
   function confirmDelete() {
     if (pendingDelete === null) return
-    dispatch(expenseDeleted(pendingDelete.id))
+    setLeavingId(pendingDelete.id)
+    focusListAfterDelete.current = true
+    setPendingDelete(null)
+  }
+
+  function finishDelete() {
+    const expense = expenses.find((item) => item.id === leavingId)
+    setLeavingId(null)
+    if (expense === undefined) return
+    dispatch(expenseDeleted(expense.id))
     setFlash({
-      message: `"${pendingDelete.description}" was deleted.`,
+      message: `"${expense.description}" was deleted.`,
       tone: 'danger',
       id: (flash?.id ?? 0) + 1,
     })
-    focusListAfterDelete.current = true
-    setPendingDelete(null)
   }
 
   return (
@@ -213,7 +225,14 @@ export function ExpensesPage() {
             </button>
           </div>
         ) : (
-          <ExpenseTable expenses={shown} memberNames={memberNames} onDelete={setPendingDelete} />
+          <ExpenseTable
+            expenses={shown}
+            memberNames={memberNames}
+            onDelete={setPendingDelete}
+            highlightId={addedId}
+            leavingId={leavingId}
+            onLeft={finishDelete}
+          />
         )}
       </section>
 

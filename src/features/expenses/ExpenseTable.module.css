@@ -215,3 +215,16 @@
     width: auto;
   }
 }
+
+/* The expense that was just added glows teal, then fades back. */
+.table tbody tr.added {
+  animation: row-added 2200ms ease-out 300ms backwards;
+}
+
+@keyframes row-added {
+  from,
+  25% {
+    background-color: var(--color-primary-soft);
+    box-shadow: inset 3px 0 0 var(--color-primary);
+  }
+}

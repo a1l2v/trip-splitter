@@ -26,8 +26,8 @@ export function AddExpensePage() {
         members={members}
         today={today}
         onSave={(expense) => {
-          dispatch(expenseAdded(expense))
-          const state: FlashState = { flash: `"${expense.description}" was added.` }
+          const { payload } = dispatch(expenseAdded(expense))
+          const state: FlashState = { flash: `"${expense.description}" was added.`, addedId: payload.id }
           void navigate('/', { state })
         }}
         onCancel={() => {

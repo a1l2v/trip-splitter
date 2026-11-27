@@ -1,15 +1,23 @@
+import { useEffect, useRef } from 'react'
 import { TrashIcon } from '../../components/icons'
 import { cx } from '../../lib/classNames'
 import { formatDate } from '../../lib/date'
 import { formatPaise } from '../../lib/money'
+import { EASE_OUT, canAnimate } from '../../lib/motion'
 import { describeSplit } from '../../lib/split'
 import type { Expense } from '../../types'
 import styles from './ExpenseTable.module.css'
+import { useRowMotion } from './useRowMotion'
 
 interface ExpenseTableProps {
   expenses: readonly Expense[]
   memberNames: Readonly<Record<string, string>>
   onDelete: (expense: Expense) => void
+  /** The expense that was just added; its row glows for a moment. */
+  highlightId?: string | null
+  /** The expense being deleted; its row slides out, then `onLeft` runs. */
+  leavingId?: string | null
+  onLeft?: () => void
 }
 
 /**
@@ -17,7 +25,49 @@ interface ExpenseTableProps {
  * card: description and amount on top, date and payer below, then category,
  * split and the delete button.
  */
-export function ExpenseTable({ expenses, memberNames, onDelete }: ExpenseTableProps) {
+export function ExpenseTable({
+  expenses,
+  memberNames,
+  onDelete,
+  highlightId = null,
+  leavingId = null,
+  onLeft,
+}: ExpenseTableProps) {
+  const bodyRef = useRef<HTMLTableSectionElement>(null)
+  useRowMotion(
+    bodyRef,
+    expenses.map((expense) => expense.id),
+  )
+
+  const leftRef = useRef(onLeft)
+  useEffect(() => {
+    leftRef.current = onLeft
+  }, [onLeft])
+
+  // Slide the deleted row out before it is removed; the rest then close the gap.
+  useEffect(() => {
+    if (leavingId === null) return
+    const rows = bodyRef.current?.querySelectorAll<HTMLElement>('[data-row-id]') ?? []
+    const row = [...rows].find((element) => element.dataset.rowId === leavingId) ?? null
+    if (!canAnimate(row)) {
+      leftRef.current?.()
+      return
+    }
+    const animation = row.animate(
+      [
+        { opacity: 1, transform: 'none' },
+        { opacity: 0, transform: 'translateX(-24px)' },
+      ],
+      { duration: 240, easing: EASE_OUT, fill: 'forwards' },
+    )
+    animation.onfinish = () => {
+      leftRef.current?.()
+    }
+    return () => {
+      animation.onfinish = null
+    }
+  }, [leavingId])
+
   return (
     <div className={styles.wrapper}>
       <table className={styles.table}>
@@ -36,9 +86,9 @@ export function ExpenseTable({ expenses, memberNames, onDelete }: ExpenseTablePr
             </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody ref={bodyRef}>
           {expenses.map((expense) => (
-            <tr key={expense.id}>
+            <tr key={expense.id} data-row-id={expense.id} className={cx(expense.id === highlightId && styles.added)}>
               <td data-label="Date" className={styles.date}>
                 <time dateTime={expense.date}>{formatDate(expense.date)}</time>
               </td>
